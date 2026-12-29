@@ -97,7 +97,7 @@ When the target kit has several notes for the resolved ID, play its **main** not
 
 ## 7. Midi Detour plugin (v0.1)
 
-- Format: VST3 only, built with JUCE 8.0.13 via CMake. VST3 has no MIDI-effect type, so it is an "instrument" with MIDI in, MIDI out and a silent stereo output. No AU: Reaper doesn't pass MIDI out of AU plugins.
+- Format: VST3 only, built with JUCE 9.0.5 via CMake. VST3 has no MIDI-effect type, so it is an "instrument" with MIDI in, MIDI out and a silent stereo output. No AU: Reaper doesn't pass MIDI out of AU plugins.
 - Input: one project file (section 6), loaded from the plugin window and saved inside the DAW project.
 - Choices in the plugin: source kit, default target kit, and a target kit per drum group (Kick, Snare, Hi-hat, Toms, Cymbals, Percussion).
 - Output channel for each kit = its position in the project's kit list (1-based, max 16).

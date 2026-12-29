@@ -4,7 +4,7 @@ Translates drum MIDI from one kit to others using the standard names from the Dr
 
 ## Build (once)
 1. Open Terminal, `cd` into this folder, run `./build.sh`.
-2. First build downloads JUCE 8.0.13 from GitHub and takes a few minutes.
+2. First build downloads JUCE 9.0.5 from GitHub and takes a few minutes.
 3. The plugin is copied to ~/Library/Audio/Plug-Ins/VST3/Midi Detour.vst3. Re-scan plug-ins in Reaper.
 
 If the build fails, send Claude the last 30 or so lines of the Terminal output.

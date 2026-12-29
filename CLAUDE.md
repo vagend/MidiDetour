@@ -17,7 +17,7 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 
 - `Source/DrumCore.h`: matching logic. Plain C++, no JUCE.
 - `Source/PluginProcessor.*`, `Source/PluginEditor.*`: the JUCE plugin.
-- `CMakeLists.txt`, `build.sh`: build and install the VST3. JUCE 8.0.13 is downloaded on the first build.
+- `CMakeLists.txt`, `build.sh`: build and install the VST3. JUCE 9.0.5 is downloaded on the first build.
 - `test/`: checks DrumCore.h against the app's results. `test/run.sh` runs it.
 - `app/drum-name-assistant.html`: the map editor. One self-contained page; open it in a browser.
 - `kits/`: the built-in presets in the app's file formats.
@@ -27,7 +27,8 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 ## Commands
 
 - `test/run.sh`: run after any change to DrumCore.h. Running the test binary from another folder reads no expected results and still exits 0, so use the script.
-- `./build.sh`: macOS only. Needs Apple's command line tools and CMake. Installs to `~/Library/Audio/Plug-Ins/VST3/Midi Detour.vst3`.
+- `Build Midi Detour (Mac).command`: double-click build. Uses JUCE and CMake from the folder named in `local-build-path.txt` (ignored by git) when present. Log: `build/build.log`.
+- `./build.sh`: the same from Terminal, without the shared copies. macOS only. Needs Apple's command line tools and CMake. Installs to `~/Library/Audio/Plug-Ins/VST3/Midi Detour.vst3`.
 
 ## Rules
 
@@ -50,13 +51,13 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 
 - Matching logic: 117 of 117 EZdrummer 3 to GGD notes match the app.
 - Plugin source: compile-checked against JUCE 8.0.13 in November 2026 on Linux (syntax only).
-- As of the move there was no `build/` folder here: no full Mac build is known to have been done, and the plugin has not been run in Reaper.
+- First full Mac build: 2026-12-29, against a local copy of JUCE 9.0.5. It installed to the VST3 folder. Not yet run in Reaper.
+- `CMakeLists.txt` was moved from JUCE 8.0.13 to 9.0.5 on 2026-12-29, so both build routes use the same version. A clean build with the downloaded copy also worked.
 
 ## Next steps
 
-1. Run `./build.sh` and fix what fails.
-2. Try it in Reaper: groove on a track, Midi Detour first in the FX chain, one kit, then cymbals split to GGD.
-3. Confirm EZdrummer grooves can be dragged to a DAW track as MIDI. The workflow depends on it.
-4. Split the grouped EZdrummer 3 notes (snare edge, ruff and flam sit under `snare:center`) using the EZdrummer 3 MIDI chart PDF. The PDF is not in this folder; ask the user for it.
-5. Test the app's Listen button. It needs Web MIDI (Chrome or Edge, not Safari).
-6. Add a per-group routing view to the app. Today that is set only in the plugin.
+1. Try it in Reaper: groove on a track, Midi Detour first in the FX chain, one kit, then cymbals split to GGD.
+2. Confirm EZdrummer grooves can be dragged to a DAW track as MIDI. The workflow depends on it.
+3. Split the grouped EZdrummer 3 notes (snare edge, ruff and flam sit under `snare:center`) using the EZdrummer 3 MIDI chart PDF. The PDF is not in this folder; ask the user for it.
+4. Test the app's Listen button. It needs Web MIDI (Chrome or Edge, not Safari).
+5. Add a per-group routing view to the app. Today that is set only in the plugin.
