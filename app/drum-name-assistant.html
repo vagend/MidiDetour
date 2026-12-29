@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drum Name Assistant</title>
+<style>
+:root{--bg:#edf0f3;--fg:#16212b;--mut:#5d6b78;--card:#fff;--line:#d3dae1;--acc:#1b6f8c;--accfg:#fff;--bad:#b3261e;--ok:#2d7a4b;--warn:#8a5a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12181e;--fg:#e4eaef;--mut:#92a0ac;--card:#1b242c;--line:#2d3944;--acc:#58b3d3;--accfg:#08161d;--bad:#ff8a80;--ok:#7fd49c;--warn:#f0c060}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 24px;padding:16px 20px 0}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+h3{margin:18px 0 8px;font-size:16px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:6px 10px;font:inherit;color:var(--mut);cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
+main{padding:16px 20px 40px;max-width:1150px}
+.lay{display:grid;grid-template-columns:230px 1fr;gap:20px}
+@media(max-width:760px){.lay{grid-template-columns:1fr}}
+button,select,input,textarea{font:inherit;color:inherit}
+.b{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+a.b{color:inherit;text-decoration:none}a.b.p{color:var(--accfg)}
+.b.p{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.b.sm{padding:2px 8px}
+.b.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
+.b:focus-visible,input:focus-visible,select:focus-visible,nav button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.kl{list-style:none;margin:0 0 10px;padding:0}
+.kl li{padding:8px 10px;border-left:3px solid var(--line);cursor:pointer;margin-bottom:2px}
+.kl li.on{border-color:var(--acc);background:var(--card);font-weight:600}
+.kl small{display:block;color:var(--mut);font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line)}
+th,td{padding:4px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td.n input{width:64px;font-variant-numeric:tabular-nums}
+tr.sug select{border-style:dashed;border-color:var(--acc)}
+tr.dup td.n input{border-color:var(--bad)}
+.wrap{overflow-x:auto}
+.mut{color:var(--mut)}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.nm{font-variant-numeric:tabular-nums;min-width:44px;display:inline-block}
+.id{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.card table{border:0}
+.fb{width:100%;min-width:160px}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);width:min(600px,92vw)}
+dialog textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,monospace}
+.note{background:var(--card);border-left:3px solid var(--acc);padding:8px 12px;margin-bottom:14px}
+.pill{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);margin:2px 4px 2px 0}
+</style></head><body>
+<header><h1>Drum Name Assistant</h1><nav id="nav"></nav><span class="row" style="margin:0 0 0 auto"><button class="b" data-act="psave">Save project</button><button class="b" data-act="open">Open file</button></span></header>
+<main id="app"></main>
+<dialog id="dlg"><div id="dlgbody"></div></dialog>
+<script>
+// ---------- Standard naming scheme ----------
+// Every hit has a standard ID written as  part:articulation  (for example snare:rimshot, crash-2:choke).
+// Each part and each articulation can list what to use instead when a kit lacks it.
+const A=(id,name,fb=[])=>({id,name,fb});
+function defStd(){
+ const p=[],P=(id,name,group,fb,arts)=>p.push({id,name,group,fb,arts});
+ const TOM=()=>[A('center','Center'),A('rimshot','Rimshot',['center']),A('rim-only','Rim only',['rimshot','center'])];
+ const CYM=()=>[A('hit','Hit'),A('choke','Choke')];
+ const prev=(base,i)=>[...Array(i-1)].map((_,j)=>base+(i-1-j));
+ P('kick','Kick','Kick',[],[A('hit','Hit')]);
+ P('snare','Snare','Snare',[],[A('center','Center'),A('edge','Edge',['center']),A('rimshot','Rimshot',['center']),A('rim-only','Rim only',['sidestick','rimshot']),A('sidestick','Sidestick',['rim-only','rimshot']),A('flam','Flam',['center']),A('ruff','Ruff',['center'])]);
+ P('hihat','Hi-hat','Hi-hat',[],[A('closed-tip','Closed tip'),A('closed-edge','Closed edge',['closed-tip']),A('tight-tip','Tight tip',['closed-tip']),A('tight-edge','Tight edge',['closed-edge','tight-tip','closed-tip']),A('half-open','Half open',['open','closed-edge']),A('open','Open',['half-open']),A('pedal','Pedal'),A('foot-splash','Foot splash',['open','pedal'])]);
+ for(let i=1;i<=4;i++)P('tom-rack-'+i,'Rack tom '+i,'Toms',prev('tom-rack-',i),TOM());
+ for(let i=1;i<=3;i++)P('floor-tom-'+i,'Floor tom '+i,'Toms',prev('floor-tom-',i),TOM());
+ P('ride','Ride','Cymbals',[],[A('bow','Bow'),A('edge','Edge',['bow']),A('bell','Bell',['bow']),A('choke','Choke')]);
+ for(let i=1;i<=4;i++)P('crash-'+i,'Crash '+i,'Cymbals',prev('crash-',i),CYM());
+ P('china-1','China 1','Cymbals',[],CYM());P('china-2','China 2','Cymbals',['china-1'],CYM());
+ P('splash-1','Splash 1','Cymbals',[],CYM());P('splash-2','Splash 2','Cymbals',['splash-1'],CYM());
+ P('stack-1','Stack 1','Cymbals',['china-1'],CYM());
+ P('cowbell','Cowbell','Percussion',[],[A('hit','Hit')]);
+ P('tambourine','Tambourine','Percussion',[],[A('hit','Hit')]);
+ return p;
+}
+
+// ---------- Presets carried over from Drum Map Studio ----------
+const EZ3={'kick|Hit':[36,[35,34]],'snare|Hit':[38,[39,33,66,68,69,70,125,6],'Center / Edge / Ruff / Flam'],'snare|Rimshot':[40,[71,76,126],'Rimshot / Rim Only'],'snare|Sidestick':[37,[67,127]],
+'hihat|Closed tip':[42,[11,61,63,119],'Closed Tip / Tight Tip'],'hihat|Closed shaft':[22,[65,122,62],'Closed Edge / Tight Edge'],'hihat|Half open':[64,[120,24],'Open Edge 0-1'],'hihat|Open':[46,[25,26,60,121,123,124,12,13,14,15,16,17],'Open Edge 2-5 / Open Tip'],'hihat|Pedal':[44,[10,21],'Pedal Closed'],'hihat|Foot splash':[23,[],'Pedal Open'],
+'tom1|Hit':[48,[]],'tom1|Rim':[82,[81],'Rimshot / Rim Only'],'tom2|Hit':[47,[]],'tom2|Rim':[80,[79],'Rimshot / Rim Only'],'tom3|Hit':[45,[]],'tom3|Rim':[78,[77],'Rimshot / Rim Only'],'tom4|Hit':[43,[]],'tom4|Rim':[75,[74],'Rimshot / Rim Only'],'tom5|Hit':[41,[]],'tom5|Rim':[73,[72],'Rimshot / Rim Only'],
+'ride|Bow':[51,[29,104,108,111,113,116],'Bow Tip'],'ride|Edge':[59,[52,110,115]],'ride|Bell':[53,[30,85,88,90,92,93,97,100,102,105,109,112,114,117]],'ride|Choke':[54,[118],'Muted Hit'],
+'crash1|Hit':[55,[84,86,87],'Crash / Bow Tip'],'crash1|Choke':[56,[83],'Muted Hit'],'crash2|Hit':[49,[27,28,89,91],'Crash / Bow Tip'],'crash2|Choke':[50,[94],'Muted Hit'],'crash3|Hit':[57,[31,32,101,103],'Crash / Bow Tip'],'crash3|Choke':[58,[106,107],'Muted Hit'],'crash4|Hit':[98,[96],'Crash / Bow Tip'],'crash4|Choke':[99,[95],'Muted Hit'],
+'perc|Tambourine':[3,[],'Shake Hit Immediate']};
+const GGD={'kick|Hit':[24,[22,23],'Kick / Alt / Left'],'snare|Hit':[26,[],'Snare'],'snare|Sidestick':[30,[],'Side Stick'],'tom1|Hit':[33,[],'Rack Tom 1'],'tom2|Hit':[34,[],'Rack Tom 2'],'tom4|Hit':[35,[],'Floor Tom 1'],'tom5|Hit':[36,[],'Floor Tom 2'],
+'hihat|Closed tip':[43,[41],'Closed Tip / Tight Tip'],'hihat|Closed shaft':[44,[42],'Closed Edge / Tight Edge'],'hihat|Half open':[45,[],'Open 1'],'hihat|Open':[46,[47],'Open 2 / Open 3'],'hihat|Pedal':[48,[],'Pedal'],
+'crash1|Hit':[52,[],'Crash 1'],'crash1|Choke':[53,[],'Crash 1 (Mute)'],'crash2|Hit':[54,[],'Crash 2'],'crash2|Choke':[55,[],'Crash 2 (Mute)'],'crash3|Hit':[58,[],'Crash 3'],'crash3|Choke':[59,[],'Crash 3 (Mute)'],
+'ride|Bow':[62,[],'Ride'],'ride|Bell':[61,[],'Ride Bell'],'china|Hit':[65,[],'China 1'],'china|Choke':[66,[],'China 1 (Mute)'],'splash1|Hit':[73,[],'Splash 1'],'splash1|Choke':[74,[],'Splash 1 (Mute)'],'splash2|Hit':[75,[],'Splash 2'],'splash2|Choke':[76,[],'Splash 2 (Mute)']};
+const OLDPART={kick:'kick',snare:'snare',hihat:'hihat',tom1:'tom-rack-1',tom2:'tom-rack-2',tom3:'tom-rack-3',tom4:'floor-tom-1',tom5:'floor-tom-2',ride:'ride',crash1:'crash-1',crash2:'crash-2',crash3:'crash-3',crash4:'crash-4',china:'china-1',splash1:'splash-1',splash2:'splash-2'};
+const OLDART={kick:{Hit:'hit'},snare:{Hit:'center',Rimshot:'rimshot',Sidestick:'sidestick',Ghost:'center'},hihat:{'Closed tip':'closed-tip','Closed shaft':'closed-edge','Half open':'half-open',Open:'open',Pedal:'pedal','Foot splash':'foot-splash'},ride:{Bow:'bow',Edge:'edge',Bell:'bell',Choke:'choke'}};
+function oldKey(k){const[p,a]=k.split('|');if(p=='perc')return a.toLowerCase()+':hit';const np=OLDPART[p];const m=OLDART[p]||(p.startsWith('tom')?{Hit:'center',Rim:'rimshot'}:{Hit:'hit',Choke:'choke'});return np&&m[a]?np+':'+m[a]:null}
+// notes: {oldKey:{note,alts,label}}
+function convertOld(notes){const rows=[];
+ for(const[k,e]of Object.entries(notes)){const std=oldKey(k);if(e.note===''||e.note==null)continue;
+  rows.push({note:+e.note,name:e.label||k.replace('|',' '),std:std||'',main:true,sug:false});
+  String(e.alts||'').split(/[ ,]+/).filter(x=>x!=='').map(Number).filter(n=>n>=0&&n<=127).forEach(n=>rows.push({note:n,name:'Extra note grouped with '+(e.label||k.replace('|',' ')),std:std||'',main:false,sug:true}))}
+ return rows.sort((a,b)=>a.note-b.note)}
+const fromPreset=D=>convertOld(Object.fromEntries(Object.entries(D).map(([k,v])=>[k,{note:v[0],alts:v[1].join(','),label:v[2]||''}])));
+
+// ---------- State ----------
+const uid=()=>Math.random().toString(36).slice(2,9);
+let S={std:defStd(),kits:[],sel:null,tab:'kits',src:null,tgt:null,ovr:{},oct:'C3'};
+try{const j=localStorage.getItem('dna');if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
+const save=()=>{try{localStorage.setItem('dna',JSON.stringify(S))}catch(e){}};
+if(!S.kits.length){
+ S.kits.push({id:uid(),name:'EZdrummer 3 Main Room',vendor:'Toontrack',rows:fromPreset(EZ3)});
+ S.kits.push({id:uid(),name:'GGD One Kit Wonder: Metal',vendor:'GetGood Drums',rows:fromPreset(GGD)});
+ S.sel=S.src=S.kits[0].id;S.tgt=S.kits[1].id;
+}
+const kit=id=>S.kits.find(k=>k.id==id);
+const partById=id=>S.std.find(p=>p.id==id);
+const stdList=()=>S.std.flatMap(p=>p.arts.map(a=>({id:p.id+':'+a.id,p,a})));
+function stdLabel(id){const[pi,ai]=String(id).split(':');const p=partById(pi),a=p&&p.arts.find(x=>x.id==ai);return p&&a?p.name+' · '+a.name:id+' (not in standard)'}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const obase=()=>S.oct=='C4'?1:2;
+const nname=n=>n==null||n===''||isNaN(n)?'':NN[n%12]+(Math.floor(n/12)-obase());
+function noteFromName(t){const m=String(t).match(/^([A-Ga-g])([#b]?)(-?\d+)$/);if(!m)return null;const n=NN.indexOf(m[1].toUpperCase())+(m[2]=='#'?1:m[2]=='b'?-1:0)+(+m[3]+obase())*12;return n>=0&&n<=127?n:null}
+
+// ---------- Fallback resolver ----------
+function bfs(start,next){const out=[],seen=new Set([start]),q=[start];while(q.length){const x=q.shift();out.push(x);for(const y of next(x)||[])if(!seen.has(y)){seen.add(y);q.push(y)}}return out}
+// has: Set of standard IDs the target kit plays. Order tried: same drum other articulations, then fallback drums.
+function resolveStd(id,has){
+ if(has.has(id))return{to:id,how:'exact'};
+ const[pi,ai]=id.split(':');const P=partById(pi);if(!P)return{to:null,how:'none'};
+ for(const q of bfs(pi,x=>(partById(x)||{}).fb)){const Q=partById(q);if(!Q)continue;
+  const def=Q.arts.some(a=>a.id==ai)?Q:P;
+  for(const x of bfs(ai,y=>(def.arts.find(a=>a.id==y)||{}).fb)){const c=q+':'+x;if(c!==id&&has.has(c))return{to:c,how:'fallback'}}}
+ return{to:null,how:'none'};
+}
+const mainRow=(k,std)=>k.rows.find(r=>r.std==std&&r.main)||k.rows.find(r=>r.std==std);
+
+// ---------- Name assistant ----------
+function suggest(name){
+ const s=' '+String(name).toLowerCase().replace(/[_\-()\/.,|]+/g,' ').replace(/\s+/g,' ').trim()+' ';
+ const num=re=>{const m=s.match(re);return m?+m[1]:null};
+ let part=null;
+ if(/ (kick|bass drum|bd|kik) /.test(s))part='kick';
+ else if(/ (hi ?hat|hh|hat) /.test(s))part='hihat';
+ else if(/ (snare|sd) /.test(s))part='snare';
+ else if(/ (side ?stick|cross ?stick) /.test(s)&&!/ tom /.test(s))part='snare';
+ else if(/ toms? /.test(s)){const n=num(/ toms? (\d)/)??num(/ (\d) /)??1;part=(/ (floor|low) /.test(s)?'floor-tom-':'tom-rack-')+n}
+ else if(/ ride /.test(s))part='ride';
+ else if(/ china /.test(s))part='china-'+(num(/ china (\d)/)??1);
+ else if(/ splash /.test(s))part='splash-'+(num(/ splash (\d)/)??1);
+ else if(/ stack /.test(s))part='stack-'+(num(/ stack (\d)/)??1);
+ else if(/ crash /.test(s))part='crash-'+(num(/ crash (\d)/)??1);
+ else if(/ cow ?bell /.test(s))part='cowbell';
+ else if(/ tamb(ourine)? /.test(s))part='tambourine';
+ else if(/ (closed|tight|pedal|open) /.test(s))part='hihat';
+ const P=part&&partById(part);if(!P)return '';
+ const t=re=>re.test(s);let art;
+ if(part=='hihat')art=t(/ (pedal open|foot splash|splash) /)?'foot-splash':t(/ (pedal|foot) /)?'pedal':t(/ tight /)?(t(/ (edge|shaft) /)?'tight-edge':'tight-tip'):t(/ closed /)?(t(/ (edge|shaft) /)?'closed-edge':'closed-tip'):t(/ (half|quarter) | open (edge |tip )?[01] /)?'half-open':t(/ open /)?'open':'closed-tip';
+ else if(part=='snare')art=t(/ rim only /)?'rim-only':t(/ rim ?shot /)?'rimshot':t(/ (side ?stick|cross ?stick) /)?'sidestick':t(/ flam /)?'flam':t(/ ruff /)?'ruff':t(/ edge /)?'edge':'center';
+ else if(/tom/.test(part))art=t(/ rim only /)?'rim-only':t(/ (rim ?shot|rim) /)?'rimshot':'center';
+ else if(part=='ride')art=t(/ bell /)?'bell':t(/ (choke|mute|muted|grab|stop) /)?'choke':t(/ (edge|crash) /)?'edge':'bow';
+ else if(P.group=='Cymbals')art=t(/ (choke|mute|muted|grab|stop) /)?'choke':'hit';
+ if(!art||!P.arts.some(a=>a.id==art))art=P.arts[0].id;
+ return part+':'+art;
+}
+function parseList(txt){const out=[];
+ for(let line of String(txt).split(/\r?\n/)){line=line.trim();if(!line||line[0]=='#'||line.startsWith('//'))continue;
+  let n=null,name='',m=line.match(/^(\d{1,3}|[A-Ga-g][#b]?-?\d)(?:\s*[,;:=\t–]\s*|\s+-\s+|\s+|$)(.*)$/);
+  if(m){n=/^\d/.test(m[1])?+m[1]:noteFromName(m[1]);name=m[2]}
+  else if((m=line.match(/^(.+?)\s*[,;:=\t]\s*(\d{1,3})$/))){n=+m[2];name=m[1]}
+  if(n!=null&&n>=0&&n<=127)out.push({note:n,name:name.trim().replace(/^["']|["']$/g,'')})}
+ return out}
+
+// ---------- MIDI audition ----------
+const midi={acc:null,out:'',ch:10,err:''};
+async function midiConnect(){try{midi.acc=await navigator.requestMIDIAccess();const o=[...midi.acc.outputs.values()];if(o.length&&!midi.out)midi.out=o[0].id;midi.err=o.length?'':'Connected, but no MIDI outputs were found.'}catch(e){midi.err='MIDI is not available here. It needs a browser with Web MIDI, such as Chrome or Edge on a computer.'}render()}
+async function play(n){if(!midi.acc){await midiConnect();if(!midi.acc)return}const o=midi.acc.outputs.get(midi.out);if(!o){midi.err='Pick a MIDI output first.';return render()}const c=(midi.ch-1)&15;try{o.send([0x90|c,n,100]);o.send([0x80|c,n,0],performance.now()+250)}catch(e){midi.err='Could not send to that output.';render()}}
+
+// ---------- Views ----------
+let arm=null;
+function render(){
+ $('#nav').innerHTML=[['std','Standard names'],['kits','Kit files'],['merge','Merge check']].map(([t,l])=>`<button class="${S.tab==t?'on':''}" data-tab="${t}">${l}</button>`).join('');
+ $('#app').innerHTML=S.tab=='std'?stdView():S.tab=='merge'?mergeView():kitView();
+}
+function armBtn(key,label,armed,extra=''){return `<button class="b ${arm==key?'arm':''}" data-act="${key.split('|')[0]}" ${extra}>${arm==key?armed:label}</button>`}
+
+function stdView(){
+ const used={};S.kits.forEach(k=>k.rows.forEach(r=>{if(r.std)used[r.std]=(used[r.std]||0)+1}));
+ const partIds=new Set(S.std.map(p=>p.id));
+ const groups=[...new Set(S.std.map(p=>p.group))];
+ let h=`<p class="note">Every hit gets one standard name, written <span class="id">drum:articulation</span>, for example <span class="id">snare:rimshot</span> or <span class="id">crash-2:choke</span>. Kit files point each MIDI note at one of these names, so the plugin can connect kits by name instead of by note number. The <b>If missing, use</b> lists decide what plays when the other kit doesn't have that drum or articulation.</p>`;
+ groups.forEach(g=>{h+=`<h3>${esc(g)}</h3>`;
+  S.std.filter(p=>p.group==g).forEach(p=>{
+   const badP=p.fb.filter(x=>!partIds.has(x));
+   const pUse=p.arts.reduce((s,a)=>s+(used[p.id+':'+a.id]||0),0);
+   h+=`<div class="card"><div class="row" style="margin-bottom:6px"><input value="${esc(p.name)}" data-pname="${p.id}" aria-label="Drum name" style="font-weight:600"><span class="id">${p.id}</span>
+   <label class="mut" style="flex:1;min-width:220px">If this drum is missing, use <input class="fb" value="${esc(p.fb.join(', '))}" data-pfb="${p.id}" placeholder="other drum IDs, in order"></label>
+   ${armBtn('delpart|'+p.id,'Delete drum',pUse?`Delete (used by ${pUse} notes)?`:'Confirm delete',`data-p="${p.id}"`)}</div>
+   ${badP.length?`<p class="bad">Unknown drum ID: ${badP.map(esc).join(', ')}</p>`:''}
+   <div class="wrap"><table><tr><th>Articulation</th><th>ID</th><th>If missing, use</th><th>Used</th><th></th></tr>
+   ${p.arts.map(a=>{const bad=a.fb.filter(x=>!p.arts.some(y=>y.id==x));const u=used[p.id+':'+a.id]||0;
+    return `<tr><td><input value="${esc(a.name)}" data-aname="${p.id}:${a.id}" aria-label="Articulation name"></td><td class="id">${p.id}:${a.id}</td><td><input class="fb" value="${esc(a.fb.join(', '))}" data-afb="${p.id}:${a.id}" placeholder="nothing (stay silent)">${bad.length?`<div class="bad">Unknown: ${bad.map(esc).join(', ')}</div>`:''}</td><td class="mut">${u||''}</td><td>${armBtn('delart|'+p.id+':'+a.id,'✕',u?'Delete, used by '+u+'?':'Delete?',`data-a="${p.id}:${a.id}"`)}</td></tr>`}).join('')}
+   </table></div><div class="row" style="margin:8px 0 0"><input placeholder="New articulation, e.g. Buzz" data-newart="${p.id}"><button class="b" data-act="addart" data-p="${p.id}">Add articulation</button></div></div>`})});
+ h+=`<h3>Add a drum</h3><div class="row"><input id="np" placeholder="Name, e.g. Rack tom 5"><input id="ng" list="grps" placeholder="Group, e.g. Toms"><datalist id="grps">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist><button class="b p" data-act="addpart">Add drum</button></div>
+ <div class="row"><button class="b" data-act="stdexp">Export standard</button>${armBtn('stdreset','Reset to built-in standard','Replace your standard? Confirm')}</div>`;
+ return h;
+}
+
+function stdOptions(){return [...new Set(S.std.map(p=>p.group))].map(g=>`<optgroup label="${esc(g)}">${S.std.filter(p=>p.group==g).flatMap(p=>p.arts.map(a=>`<option value="${p.id}:${a.id}">${esc(p.name)} · ${esc(a.name)}</option>`)).join('')}</optgroup>`).join('')}
+
+function kitView(){
+ const list=S.kits.map(x=>`<li class="${x.id==S.sel?'on':''}" data-sel="${x.id}">${esc(x.name)}<small>${esc(x.vendor)} · ${x.rows.length} notes</small></li>`).join('');
+ const side=`<div><ul class="kl">${list}</ul><div class="row"><button class="b p" data-act="newkit">New kit</button><button class="b" data-act="open">Import kit file</button><a class="b" href="${SHARE_LIST}" target="_blank" rel="noopener">Browse shared maps</a><button class="b" data-act="ez3">Add EZdrummer 3</button><button class="b" data-act="ggd">Add GGD Metal</button></div></div>`;
+ const k=kit(S.sel)||S.kits[0];
+ if(!k)return `<div class="lay">${side}<p class="note">No kits yet. Make a new one, import a kit file, or add one of the presets.</p></div>`;
+ S.sel=k.id;
+ const opts=stdOptions(),known=new Set(stdList().map(x=>x.id));
+ const cnt={};k.rows.forEach(r=>cnt[r.note]=(cnt[r.note]||0)+1);
+ const per={};k.rows.forEach(r=>{if(r.std)per[r.std]=(per[r.std]||0)+1});
+ const named=k.rows.filter(r=>r.std&&!r.sug).length,sug=k.rows.filter(r=>r.sug&&r.std).length,unnamed=k.rows.filter(r=>!r.std).length,dups=Object.values(cnt).filter(c=>c>1).length;
+ const covered=Object.keys(per).filter(x=>known.has(x)).length;
+ const rows=k.rows.map((r,i)=>{
+  let o=opts;if(r.std)o=known.has(r.std)?o.replace(`value="${r.std}"`,`value="${r.std}" selected`):`<option value="${esc(r.std)}" selected>${esc(r.std)} (not in standard)</option>`+o;
+  const multi=r.std&&per[r.std]>1,isMain=r.std&&mainRow(k,r.std)===r;
+  return `<tr class="${r.sug&&r.std?'sug':''} ${cnt[r.note]>1?'dup':''}"><td><button class="b sm" data-act="play" data-n="${r.note}" aria-label="Play note ${r.note}">▶</button></td>
+  <td class="n"><input type="number" min="0" max="127" value="${r.note}" data-rnote="${i}" aria-label="MIDI note"></td><td class="nm mut" id="nn${i}">${nname(r.note)}</td>
+  <td><input value="${esc(r.name)}" data-rname="${i}" placeholder="Name in this plugin" aria-label="Plugin's own name"></td>
+  <td><select data-rstd="${i}" aria-label="Standard name"><option value="">— not named —</option>${o}</select>${r.sug&&r.std?` <button class="b sm" data-act="ok" data-i="${i}" title="Accept suggestion">✓</button>`:''}</td>
+  <td>${multi?`<button class="b sm" data-act="main" data-i="${i}" title="Main note: what other kits trigger for this name" aria-pressed="${isMain}">${isMain?'★':'☆'}</button>`:''}</td>
+  <td><button class="b sm" data-act="delrow" data-i="${i}" aria-label="Remove row">✕</button></td></tr>`}).join('');
+ const midiBar=`<div class="row"><span class="mut">Listen:</span>${midi.acc?`<select id="mout" aria-label="MIDI output">${[...midi.acc.outputs.values()].map(o=>`<option value="${esc(o.id)}" ${o.id==midi.out?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:`<button class="b" data-act="midi">Connect MIDI output</button>`}<label class="mut">Channel <select id="mch">${[...Array(16)].map((_,i)=>`<option ${i+1==midi.ch?'selected':''}>${i+1}</option>`).join('')}</select></label><label class="mut">Note names <select id="oct"><option value="C3" ${S.oct=='C3'?'selected':''}>C3 = 60</option><option value="C4" ${S.oct=='C4'?'selected':''}>C4 = 60</option></select></label>${midi.err?`<span class="bad">${esc(midi.err)}</span>`:''}</div>`;
+ return `<div class="lay">${side}<div>
+ <div class="row"><input id="kn" value="${esc(k.name)}" aria-label="Kit name"><input id="kv" value="${esc(k.vendor)}" placeholder="Software / vendor" aria-label="Vendor"><button class="b p" data-act="kitexp">Export kit file</button><button class="b p" data-act="share">Share on GitHub</button><button class="b" data-act="dup">Duplicate</button>${armBtn('delkit','Delete kit','Confirm delete')}</div>
+ <div class="row"><button class="b p" data-act="paste">Paste note list</button><button class="b" data-act="addrow">Add note</button><button class="b" data-act="suggest">Suggest names</button>${sug?`<button class="b" data-act="okall">Accept all ${sug} suggestions</button>`:''}<button class="b" data-act="sort">Sort by note</button></div>
+ ${midiBar}
+ <p>${k.rows.length} notes · <span class="ok">${named} named</span> · ${sug?`<span class="warn">${sug} suggested, not yet checked</span> · `:''}${unnamed?`<span class="bad">${unnamed} not named</span> · `:''}${dups?`<span class="bad">${dups} note numbers listed twice</span> · `:''}covers ${covered} of ${known.size} standard names</p>
+ <p class="note">Type the plugin's own name for each note and the assistant suggests a standard name (dashed box). Check it, then press ✓. When several notes share one name, the ★ note is the one other kits trigger.</p>
+ <div class="wrap"><table><tr><th></th><th>Note</th><th></th><th>Plugin's own name</th><th>Standard name</th><th>Main</th><th></th></tr>${rows}</table></div>
+ <h3>Not in this kit</h3><p>${stdList().filter(x=>!per[x.id]).map(x=>`<span class="pill">${esc(x.p.name)} · ${esc(x.a.name)}</span>`).join('')||'<span class="ok">Every standard name is covered.</span>'}</p>
+ </div></div>`;
+}
+
+function mergeCalc(src,tgt){
+ const has=new Set(tgt.rows.filter(r=>r.std).map(r=>r.std));
+ const ovr=S.ovr[src.id+'>'+tgt.id]||{};
+ const order=stdList().map(x=>x.id);
+ const used=[...new Set(src.rows.filter(r=>r.std).map(r=>r.std))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+ const items=used.map(id=>{let res=resolveStd(id,has);const o=ovr[id];
+  if(o=='-')res={to:null,how:'silent'};else if(o&&has.has(o))res={to:o,how:'chosen'};
+  const mr=res.to?mainRow(tgt,res.to):null;
+  return{id,res,o:o||'',ins:src.rows.filter(r=>r.std==id).map(r=>r.note),out:mr?mr.note:null}});
+ return{has,items,used};
+}
+function mergeView(){
+ if(S.kits.length<2)return `<p class="note">Add at least two kits to check a merge.</p>`;
+ const src=kit(S.src)||S.kits[0],tgt=kit(S.tgt)||S.kits.find(k=>k!=src);
+ S.src=src.id;S.tgt=tgt.id;
+ const sel=(id,cur)=>`<select id="${id}">${S.kits.map(k=>`<option value="${k.id}" ${k.id==cur?'selected':''}>${esc(k.name)}</option>`).join('')}</select>`;
+ const{has,items,used}=mergeCalc(src,tgt);
+ const c={exact:0,fallback:0,chosen:0,silent:0,none:0};items.forEach(x=>c[x.res.how]++);
+ const unnamed=src.rows.filter(r=>!r.std).length;
+ const tOpts=[...has].sort().map(id=>`<option value="${id}">${esc(stdLabel(id))} (${mainRow(tgt,id).note})</option>`).join('');
+ const rows=items.map(x=>{const cls=x.res.how=='exact'?'ok':x.res.how=='none'?'bad':'warn';
+  const txt={exact:'Same name',fallback:'Stand-in: '+stdLabel(x.res.to),chosen:'Your choice: '+stdLabel(x.res.to),silent:'Silent (your choice)',none:'No match, dropped'}[x.res.how];
+  let o=tOpts;if(x.o&&x.o!='-')o=o.replace(`value="${x.o}"`,`value="${x.o}" selected`);
+  return `<tr><td>${esc(stdLabel(x.id))}<div class="id">${x.id}</div></td><td class="nm">${x.ins.join(', ')}</td><td class="nm">${x.out??'—'}</td><td class="${cls}">${esc(txt)}</td>
+  <td><select data-ovr="${x.id}" aria-label="Override for ${esc(stdLabel(x.id))}"><option value="">Auto</option><option value="-" ${x.o=='-'?'selected':''}>Silent</option>${o}</select></td></tr>`}).join('');
+ const extras=[...has].filter(x=>!used.includes(x));
+ return `<p class="note">Pick the kit the MIDI was written for and the kit that will play it. Every name the first kit uses is matched by name. Where the second kit lacks it, the <b>If missing, use</b> lists from Standard names pick a stand-in. Change any row on the right.</p>
+ <div class="row"><label>MIDI written for ${sel('msrc',src.id)}</label><button class="b sm" data-act="swap" aria-label="Swap kits">⇄</button><label>Plays on ${sel('mtgt',tgt.id)}</label><button class="b p" data-act="mexp">Export merge plan</button></div>
+ <p><span class="ok">${c.exact} same name</span> · <span class="warn">${c.fallback} stand-ins</span> · ${c.chosen} your choice · ${c.silent} silenced · <span class="${c.none?'bad':'ok'}">${c.none} dropped</span>${unnamed?` · <span class="bad">${unnamed} source notes have no standard name yet and will be dropped</span>`:''}</p>
+ <div class="wrap"><table><tr><th>Standard name</th><th>In</th><th>Out</th><th>Result</th><th>Play instead</th></tr>${rows}</table></div>
+ <h3>${esc(tgt.name)} has these that ${esc(src.name)} never sends</h3><p>${extras.map(x=>`<span class="pill">${esc(stdLabel(x))}</span>`).join('')||'<span class="mut">None.</span>'}</p>`;
+}
+
+// ---------- Checking opened files ----------
+// Files can come from other people, so IDs are held to the naming scheme before they reach the page.
+const okId=s=>/^[a-z0-9-]+$/.test(s),okStd=s=>/^[a-z0-9-]+:[a-z0-9-]+$/.test(s);
+const arr=x=>Array.isArray(x)?x:[];
+const cleanRows=rows=>arr(rows).filter(r=>r&&Number.isInteger(+r.note)&&+r.note>=0&&+r.note<=127).map(r=>({note:+r.note,name:String(r.name??''),std:okStd(r.std)?r.std:'',main:!!r.main,sug:!!r.sug}));
+const cleanStd=ps=>arr(ps).filter(p=>p&&okId(p.id)).map(p=>({id:p.id,name:String(p.name??p.id),group:String(p.group??'Other'),fb:arr(p.fb).filter(okId),arts:arr(p.arts).filter(a=>a&&okId(a.id)).map(a=>({id:a.id,name:String(a.name??a.id),fb:arr(a.fb).filter(okId)}))})).filter(p=>p.arts.length);
+// Accepts a bare file, or a whole shared post with the file inside a ```json block.
+const fileText=t=>{const m=String(t).match(/```(?:json)?\s*\n([\s\S]*?)\n\s*```/);return m?m[1]:t};
+
+// ---------- Sharing to GitHub Discussions ----------
+const SHARE_REPO='https://github.com/vagend/MidiDetour',SHARE_CAT='show-and-tell';
+const SHARE_LIST=SHARE_REPO+'/discussions/categories/'+SHARE_CAT;
+const SHARE_MAX=6000; // longest link we pre-fill; bigger maps are pasted instead
+const kitObj=k=>({format:'drum-names-kit',version:1,name:k.name,vendor:k.vendor,notes:k.rows.map(r=>({note:r.note,name:r.name,std:r.std,main:!!(r.std&&mainRow(k,r.std)===r)}))});
+function kitText(k){const{notes,...o}=kitObj(k);return JSON.stringify(o).slice(0,-1)+',"notes":[\n'+notes.map(n=>JSON.stringify(n)).join(',\n')+'\n]}'}
+function sharePost(k,about){const named=k.rows.filter(r=>r.std).length;
+ return (about.trim()?about.trim()+'\n\n':'')+`**Kit:** ${k.name}\n**Software / vendor:** ${k.vendor||'not given'}\n**Notes:** ${k.rows.length} (${named} named)\n\nTo use it, copy the block below, then paste it into **Import kit file** in the Drum Name Assistant.\n\n`+'```json\n'+kitText(k).replace(/`/g,'\\u0060')+'\n```\n'}
+function shareLink(title,body){const u=b=>SHARE_REPO+'/discussions/new?category='+SHARE_CAT+'&title='+encodeURIComponent(title)+(b?'&body='+encodeURIComponent(b):'');const full=u(body);return full.length<=SHARE_MAX?{url:full,filled:true}:{url:u(''),filled:false}}
+function shareDlg(k){
+ const sug=k.rows.filter(r=>r.sug&&r.std).length,no=k.rows.filter(r=>!r.std).length;
+ if(!k.rows.length)return dlg(`<h3>Nothing to share yet</h3><p>Add some notes to ${esc(k.name)} first.</p><button class="b" onclick="this.closest('dialog').close()">Close</button>`);
+ dlg(`<h3>Share ${esc(k.name)} on GitHub</h3><p class="mut">This starts a public post in the Midi Detour discussions. You need a GitHub account, and nothing is posted until you press <b>Start discussion</b> there.</p>
+ ${sug||no?`<p class="warn">${sug?sug+' suggested names haven\'t been checked. ':''}${no?no+' notes have no standard name.':''}</p>`:''}
+ <p><label>Title<br><input id="st" style="width:100%" value="${esc('Drum map: '+k.name)}"></label></p>
+ <p><label>About this map (optional)<br><input id="sa" style="width:100%" placeholder="Version, preset, anything to know"></label></p>
+ <textarea id="ta" readonly aria-label="Post text" style="height:150px"></textarea>
+ <p id="sh"></p><div class="row"><a class="b p" id="sg" target="_blank" rel="noopener"></a><button class="b" id="cl">Close</button><span id="cpm" class="ok" role="status"></span></div>`);
+ let filled;const up=()=>{const body=sharePost(k,$('#sa').value),l=shareLink($('#st').value.trim()||'Drum map: '+k.name,body);filled=l.filled;$('#ta').value=body;$('#sg').href=l.url;
+  $('#sg').textContent=filled?'Open post on GitHub':'Copy map and open GitHub';
+  $('#sh').textContent=filled?'The post will already be filled in. Check it, then press Start discussion.':'This map is too long to send in a link. It gets copied for you: click in the big text box on GitHub, paste, then press Start discussion.'};
+ up();$('#st').oninput=$('#sa').oninput=up;$('#cl').onclick=()=>$('#dlg').close();
+ $('#sg').onclick=e=>{if(filled)return;const ta=$('#ta');ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}
+  if(ok)$('#cpm').textContent='Copied. Paste it on GitHub.';else{e.preventDefault();$('#cpm').textContent='';$('#sh').innerHTML=`Your browser blocked copying. Copy the selected text yourself, then <a href="${esc($('#sg').href)}" target="_blank" rel="noopener">open GitHub</a>.`}}}
+
+// ---------- Dialogs ----------
+function dlg(html){$('#dlgbody').innerHTML=html;$('#dlg').showModal()}
+function showText(title,obj,hint){dlg(`<h3>${title}</h3><p class="mut">${hint}</p><textarea id="ta" readonly>${esc(typeof obj=='string'?obj:JSON.stringify(obj,null,1))}</textarea><div class="row"><button class="b p" id="cp">Copy</button><button class="b" id="cl">Close</button><span id="cpm" class="ok"></span></div>`);
+ $('#cp').onclick=async()=>{const ta=$('#ta');ta.select();try{await navigator.clipboard.writeText(ta.value);$('#cpm').textContent='Copied'}catch(e){try{document.execCommand('copy');$('#cpm').textContent='Copied'}catch(x){$('#cpm').textContent='Select the text and copy it'}}};$('#cl').onclick=()=>$('#dlg').close()}
+function openFile(){
+ dlg(`<h3>Open file</h3><p class="mut">Opens a kit file, a standard file or a project file from this tool, or a kit file from Drum Map Studio. A standard or project file replaces what you have now, so save your project first if you want to keep it.</p><input type="file" id="fi" accept=".json,application/json"><p class="mut">or paste the file contents, or a shared map from GitHub:</p><textarea id="ta"></textarea><div class="row"><button class="b p" id="go">Open</button><button class="b" id="cl">Close</button></div><p id="er" class="bad"></p>`);
+ const go=txt=>{try{const o=JSON.parse(fileText(txt));
+  if(o.format=='drum-names-kit'){S.kits.push({id:uid(),name:o.name||'Imported kit',vendor:o.vendor||'',rows:cleanRows(o.notes).map(r=>({...r,sug:false}))});S.sel=S.kits.at(-1).id;S.tab='kits'}
+  else if(o.format=='drumap-kit'){S.kits.push({id:uid(),name:o.name||'Imported kit',vendor:o.vendor||'',rows:convertOld(o.notes||{})});S.sel=S.kits.at(-1).id;S.tab='kits'}
+  else if(o.format=='drum-names-standard'&&cleanStd(o.parts).length){S.std=cleanStd(o.parts);S.tab='std'}
+  else if(o.format=='drum-names-project'&&Array.isArray(o.kits)){const cs=cleanStd(o.std);S.std=cs.length?cs:defStd();S.kits=o.kits.filter(k=>k&&/^[\w-]+$/.test(k.id)).map(k=>({id:k.id,name:String(k.name??''),vendor:String(k.vendor??''),rows:cleanRows(k.rows)}));S.ovr=o.ovr||{};S.oct=o.oct=='C4'?'C4':'C3';S.sel=S.src=(S.kits[0]||{}).id;S.tgt=(S.kits[1]||{}).id;if(o.src&&kit(o.src))S.src=o.src;if(o.tgt&&kit(o.tgt))S.tgt=o.tgt}
+  else throw 0;
+  save();$('#dlg').close();render()}catch(x){$('#er').textContent='That isn\'t a file this tool can open.'}};
+ $('#go').onclick=()=>go($('#ta').value);$('#cl').onclick=()=>$('#dlg').close();$('#fi').onchange=ev=>ev.target.files[0]&&ev.target.files[0].text().then(go)}
+function pasteDlg(k){
+ dlg(`<h3>Paste note list for ${esc(k.name)}</h3><p class="mut">One note per line: the note number or note name, then the plugin's name for it. For example <span class="id">36 Kick</span>, <span class="id">C1, Kick</span> or <span class="id">Kick = 36</span>. Note names use the setting on the Kit files tab (now ${S.oct} = 60). Lines starting with # are skipped.</p><textarea id="ta" placeholder="36 Kick&#10;38 Snare Center&#10;40 Snare Rimshot"></textarea><div class="row"><button class="b p" id="add">Add to kit</button><button class="b" id="rep">Replace kit's notes</button><button class="b" id="cl">Close</button></div><p id="er" class="bad"></p>`);
+ const go=replace=>{const rows=parseList($('#ta').value);if(!rows.length){$('#er').textContent='No notes found. Each line needs a note number (0–127) or a note name like C1.';return}
+  const nr=rows.map(r=>{const s=suggest(r.name);return{note:r.note,name:r.name,std:s,main:false,sug:!!s}});
+  k.rows=replace?nr:k.rows.concat(nr);save();$('#dlg').close();render()};
+ $('#add').onclick=()=>go(false);$('#rep').onclick=()=>go(true);$('#cl').onclick=()=>$('#dlg').close()}
+
+// ---------- Events ----------
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'item';
+const uniq=(base,taken)=>{let id=base,i=2;while(taken.includes(id))id=base+'-'+i++;return id};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab],[data-sel],[data-act]');if(!t)return;
+ if(t.dataset.tab){arm=null;S.tab=t.dataset.tab;save();return render()}
+ if(t.dataset.sel){arm=null;S.sel=t.dataset.sel;save();return render()}
+ const a=t.dataset.act,k=kit(S.sel),i=+t.dataset.i;
+ const armable=['delkit','delpart','delart','stdreset'];
+ const key=a+(t.dataset.p?'|'+t.dataset.p:t.dataset.a?'|'+t.dataset.a:'');
+ if(armable.includes(a)&&arm!==key){arm=key;return render()}
+ arm=null;
+ switch(a){
+  case 'psave':return showText('Project file',{format:'drum-names-project',version:1,std:S.std,kits:S.kits,src:S.src,tgt:S.tgt,ovr:S.ovr,oct:S.oct},'Copy this and save it as a .json file, for example drum-names-project.json. Open file brings it back on any computer.');
+  case 'open':return openFile();
+  case 'newkit':{const n={id:uid(),name:'New kit',vendor:'',rows:[]};S.kits.push(n);S.sel=n.id;save();render();return pasteDlg(n)}
+  case 'ez3':case 'ggd':{const n=a=='ez3'?{name:'EZdrummer 3 Main Room',vendor:'Toontrack',rows:fromPreset(EZ3)}:{name:'GGD One Kit Wonder: Metal',vendor:'GetGood Drums',rows:fromPreset(GGD)};n.id=uid();S.kits.push(n);S.sel=n.id;break}
+  case 'dup':{const n=JSON.parse(JSON.stringify(k));n.id=uid();n.name+=' copy';S.kits.push(n);S.sel=n.id;break}
+  case 'delkit':S.kits=S.kits.filter(x=>x!=k);S.sel=(S.kits[0]||{}).id;break;
+  case 'kitexp':{const open=k.rows.filter(r=>r.sug&&r.std).length,no=k.rows.filter(r=>!r.std).length;
+   return showText('Kit file: '+esc(k.name),kitObj(k),`Copy this and save it as "${esc(k.name)}.drumnames.json".${open?` ${open} suggestions haven't been checked yet; they are saved as they are.`:''}${no?` ${no} notes have no standard name.`:''}`)}
+  case 'share':return shareDlg(k);
+  case 'paste':return pasteDlg(k);
+  case 'addrow':k.rows.push({note:0,name:'',std:'',main:false,sug:false});break;
+  case 'suggest':k.rows.forEach(r=>{if(!r.std&&r.name){const s=suggest(r.name);if(s){r.std=s;r.sug=true}}});break;
+  case 'okall':k.rows.forEach(r=>r.sug=false);break;
+  case 'ok':k.rows[i].sug=false;break;
+  case 'sort':k.rows.sort((x,y)=>x.note-y.note);break;
+  case 'delrow':k.rows.splice(i,1);break;
+  case 'main':{const r=k.rows[i];k.rows.forEach(x=>{if(x.std==r.std)x.main=false});r.main=true;break}
+  case 'play':return play(+t.dataset.n);
+  case 'midi':return midiConnect();
+  case 'swap':[S.src,S.tgt]=[S.tgt,S.src];break;
+  case 'mexp':{const src=kit(S.src),tgt=kit(S.tgt),{items}=mergeCalc(src,tgt);
+   const notes=[];items.forEach(x=>x.ins.forEach(n=>notes.push({in:n,std:x.id,out:x.out,playsAs:x.res.to,how:x.res.how})));
+   src.rows.filter(r=>!r.std).forEach(r=>notes.push({in:r.note,std:'',out:null,playsAs:null,how:'unnamed'}));
+   notes.sort((a,b)=>a.in-b.in);
+   return showText('Merge plan',{format:'drum-names-merge',version:1,source:src.name,target:tgt.name,notes},'Each incoming note, the standard name it carries, and the note the target kit plays (null means it is dropped or silenced).')}
+  case 'addart':{const p=partById(t.dataset.p),inp=document.querySelector(`[data-newart="${t.dataset.p}"]`),nm=inp.value.trim();if(!nm)return inp.focus();p.arts.push(A(uniq(slug(nm),p.arts.map(x=>x.id)),nm));break}
+  case 'delart':{const[pi,ai]=t.dataset.a.split(':'),p=partById(pi);p.arts=p.arts.filter(x=>x.id!=ai);p.arts.forEach(x=>x.fb=x.fb.filter(y=>y!=ai));break}
+  case 'delpart':{const id=t.dataset.p;S.std=S.std.filter(x=>x.id!=id);S.std.forEach(x=>x.fb=x.fb.filter(y=>y!=id));break}
+  case 'addpart':{const nm=$('#np').value.trim(),g=$('#ng').value.trim()||'Other';if(!nm)return $('#np').focus();S.std.push({id:uniq(slug(nm),S.std.map(x=>x.id)),name:nm,group:g,fb:[],arts:[A('hit','Hit')]});break}
+  case 'stdexp':return showText('Standard file',{format:'drum-names-standard',version:1,parts:S.std},'Copy this and save it as standard.drumnames.json. It holds every standard name and its If missing, use lists.');
+  case 'stdreset':S.std=defStd();break;
+  default:return;
+ }
+ save();render();
+});
+document.addEventListener('input',e=>{
+ const t=e.target,k=kit(S.sel),d=t.dataset;
+ if(d.rnote!=null){const v=Math.max(0,Math.min(127,+t.value||0));k.rows[+d.rnote].note=v;const c=document.getElementById('nn'+d.rnote);if(c)c.textContent=nname(v)}
+ else if(d.rname!=null)k.rows[+d.rname].name=t.value;
+ else if(t.id=='kn')k.name=t.value;else if(t.id=='kv')k.vendor=t.value;
+ else if(d.pname)partById(d.pname).name=t.value;
+ else if(d.aname){const[pi,ai]=d.aname.split(':');partById(pi).arts.find(x=>x.id==ai).name=t.value}
+ else return;
+ save()});
+document.addEventListener('change',e=>{
+ const t=e.target,k=kit(S.sel),d=t.dataset,list=v=>v.split(/[ ,]+/).map(x=>x.trim()).filter(Boolean);
+ if(d.rstd!=null){const r=k.rows[+d.rstd];r.std=t.value;r.sug=false}
+ else if(d.rname!=null){const r=k.rows[+d.rname];if(!r.std||r.sug){r.std=suggest(r.name);r.sug=!!r.std}}
+ else if(d.rnote!=null){}
+ else if(d.pfb)partById(d.pfb).fb=list(t.value);
+ else if(d.afb){const[pi,ai]=d.afb.split(':');partById(pi).arts.find(x=>x.id==ai).fb=list(t.value)}
+ else if(d.ovr!=null){const key=S.src+'>'+S.tgt;S.ovr[key]=S.ovr[key]||{};if(t.value)S.ovr[key][d.ovr]=t.value;else delete S.ovr[key][d.ovr]}
+ else if(t.id=='msrc'){S.src=t.value;if(S.tgt==S.src)S.tgt=(S.kits.find(x=>x.id!=S.src)||{}).id}
+ else if(t.id=='mtgt')S.tgt=t.value;
+ else if(t.id=='mout'){midi.out=t.value;return}
+ else if(t.id=='mch'){midi.ch=+t.value;return}
+ else if(t.id=='oct')S.oct=t.value;
+ else if(t.id=='kn'||t.id=='kv'){}
+ else return;
+ save();render()});
+render();
+</script></body></html>

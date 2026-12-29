@@ -1,0 +1,194 @@
+{
+ "format": "drum-names-kit",
+ "version": 1,
+ "name": "GGD One Kit Wonder: Metal",
+ "vendor": "GetGood Drums",
+ "notes": [
+  {
+   "note": 22,
+   "name": "Extra note grouped with Kick / Alt / Left",
+   "std": "kick:hit",
+   "main": false
+  },
+  {
+   "note": 23,
+   "name": "Extra note grouped with Kick / Alt / Left",
+   "std": "kick:hit",
+   "main": false
+  },
+  {
+   "note": 24,
+   "name": "Kick / Alt / Left",
+   "std": "kick:hit",
+   "main": true
+  },
+  {
+   "note": 26,
+   "name": "Snare",
+   "std": "snare:center",
+   "main": true
+  },
+  {
+   "note": 30,
+   "name": "Side Stick",
+   "std": "snare:sidestick",
+   "main": true
+  },
+  {
+   "note": 33,
+   "name": "Rack Tom 1",
+   "std": "tom-rack-1:center",
+   "main": true
+  },
+  {
+   "note": 34,
+   "name": "Rack Tom 2",
+   "std": "tom-rack-2:center",
+   "main": true
+  },
+  {
+   "note": 35,
+   "name": "Floor Tom 1",
+   "std": "floor-tom-1:center",
+   "main": true
+  },
+  {
+   "note": 36,
+   "name": "Floor Tom 2",
+   "std": "floor-tom-2:center",
+   "main": true
+  },
+  {
+   "note": 41,
+   "name": "Extra note grouped with Closed Tip / Tight Tip",
+   "std": "hihat:closed-tip",
+   "main": false
+  },
+  {
+   "note": 42,
+   "name": "Extra note grouped with Closed Edge / Tight Edge",
+   "std": "hihat:closed-edge",
+   "main": false
+  },
+  {
+   "note": 43,
+   "name": "Closed Tip / Tight Tip",
+   "std": "hihat:closed-tip",
+   "main": true
+  },
+  {
+   "note": 44,
+   "name": "Closed Edge / Tight Edge",
+   "std": "hihat:closed-edge",
+   "main": true
+  },
+  {
+   "note": 45,
+   "name": "Open 1",
+   "std": "hihat:half-open",
+   "main": true
+  },
+  {
+   "note": 46,
+   "name": "Open 2 / Open 3",
+   "std": "hihat:open",
+   "main": true
+  },
+  {
+   "note": 47,
+   "name": "Extra note grouped with Open 2 / Open 3",
+   "std": "hihat:open",
+   "main": false
+  },
+  {
+   "note": 48,
+   "name": "Pedal",
+   "std": "hihat:pedal",
+   "main": true
+  },
+  {
+   "note": 52,
+   "name": "Crash 1",
+   "std": "crash-1:hit",
+   "main": true
+  },
+  {
+   "note": 53,
+   "name": "Crash 1 (Mute)",
+   "std": "crash-1:choke",
+   "main": true
+  },
+  {
+   "note": 54,
+   "name": "Crash 2",
+   "std": "crash-2:hit",
+   "main": true
+  },
+  {
+   "note": 55,
+   "name": "Crash 2 (Mute)",
+   "std": "crash-2:choke",
+   "main": true
+  },
+  {
+   "note": 58,
+   "name": "Crash 3",
+   "std": "crash-3:hit",
+   "main": true
+  },
+  {
+   "note": 59,
+   "name": "Crash 3 (Mute)",
+   "std": "crash-3:choke",
+   "main": true
+  },
+  {
+   "note": 61,
+   "name": "Ride Bell",
+   "std": "ride:bell",
+   "main": true
+  },
+  {
+   "note": 62,
+   "name": "Ride",
+   "std": "ride:bow",
+   "main": true
+  },
+  {
+   "note": 65,
+   "name": "China 1",
+   "std": "china-1:hit",
+   "main": true
+  },
+  {
+   "note": 66,
+   "name": "China 1 (Mute)",
+   "std": "china-1:choke",
+   "main": true
+  },
+  {
+   "note": 73,
+   "name": "Splash 1",
+   "std": "splash-1:hit",
+   "main": true
+  },
+  {
+   "note": 74,
+   "name": "Splash 1 (Mute)",
+   "std": "splash-1:choke",
+   "main": true
+  },
+  {
+   "note": 75,
+   "name": "Splash 2",
+   "std": "splash-2:hit",
+   "main": true
+  },
+  {
+   "note": 76,
+   "name": "Splash 2 (Mute)",
+   "std": "splash-2:choke",
+   "main": true
+  }
+ ]
+}

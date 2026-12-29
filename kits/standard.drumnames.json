@@ -1,0 +1,585 @@
+{
+ "format": "drum-names-standard",
+ "version": 1,
+ "parts": [
+  {
+   "id": "kick",
+   "name": "Kick",
+   "group": "Kick",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "snare",
+   "name": "Snare",
+   "group": "Snare",
+   "fb": [],
+   "arts": [
+    {
+     "id": "center",
+     "name": "Center",
+     "fb": []
+    },
+    {
+     "id": "edge",
+     "name": "Edge",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "rimshot",
+     "name": "Rimshot",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "rim-only",
+     "name": "Rim only",
+     "fb": [
+      "sidestick",
+      "rimshot"
+     ]
+    },
+    {
+     "id": "sidestick",
+     "name": "Sidestick",
+     "fb": [
+      "rim-only",
+      "rimshot"
+     ]
+    },
+    {
+     "id": "flam",
+     "name": "Flam",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "ruff",
+     "name": "Ruff",
+     "fb": [
+      "center"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hihat",
+   "name": "Hi-hat",
+   "group": "Hi-hat",
+   "fb": [],
+   "arts": [
+    {
+     "id": "closed-tip",
+     "name": "Closed tip",
+     "fb": []
+    },
+    {
+     "id": "closed-edge",
+     "name": "Closed edge",
+     "fb": [
+      "closed-tip"
+     ]
+    },
+    {
+     "id": "tight-tip",
+     "name": "Tight tip",
+     "fb": [
+      "closed-tip"
+     ]
+    },
+    {
+     "id": "tight-edge",
+     "name": "Tight edge",
+     "fb": [
+      "closed-edge",
+      "tight-tip",
+      "closed-tip"
+     ]
+    },
+    {
+     "id": "half-open",
+     "name": "Half open",
+     "fb": [
+      "open",
+      "closed-edge"
+     ]
+    },
+    {
+     "id": "open",
+     "name": "Open",
+     "fb": [
+      "half-open"
+     ]
+    },
+    {
+     "id": "pedal",
+     "name": "Pedal",
+     "fb": []
+    },
+    {
+     "id": "foot-splash",
+     "name": "Foot splash",
+     "fb": [
+      "open",
+      "pedal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tom-rack-1",
+   "name": "Rack tom 1",
+   "group": "Toms",
+   "fb": [],
+   "arts": [
+    {
+     "id": "center",
+     "name": "Center",
+     "fb": []
+    },
+    {
+     "id": "rimshot",
+     "name": "Rimshot",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "rim-only",
+     "name": "Rim only",
+     "fb": [
+      "rimshot",
+      "center"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tom-rack-2",
+   "name": "Rack tom 2",
+   "group": "Toms",
+   "fb": [
+    "tom-rack-1"
+   ],
+   "arts": [
+    {
+     "id": "center",
+     "name": "Center",
+     "fb": []
+    },
+    {
+     "id": "rimshot",
+     "name": "Rimshot",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "rim-only",
+     "name": "Rim only",
+     "fb": [
+      "rimshot",
+      "center"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tom-rack-3",
+   "name": "Rack tom 3",
+   "group": "Toms",
+   "fb": [
+    "tom-rack-2",
+    "tom-rack-1"
+   ],
+   "arts": [
+    {
+     "id": "center",
+     "name": "Center",
+     "fb": []
+    },
+    {
+     "id": "rimshot",
+     "name": "Rimshot",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "rim-only",
+     "name": "Rim only",
+     "fb": [
+      "rimshot",
+      "center"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tom-rack-4",
+   "name": "Rack tom 4",
+   "group": "Toms",
+   "fb": [
+    "tom-rack-3",
+    "tom-rack-2",
+    "tom-rack-1"
+   ],
+   "arts": [
+    {
+     "id": "center",
+     "name": "Center",
+     "fb": []
+    },
+    {
+     "id": "rimshot",
+     "name": "Rimshot",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "rim-only",
+     "name": "Rim only",
+     "fb": [
+      "rimshot",
+      "center"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "floor-tom-1",
+   "name": "Floor tom 1",
+   "group": "Toms",
+   "fb": [],
+   "arts": [
+    {
+     "id": "center",
+     "name": "Center",
+     "fb": []
+    },
+    {
+     "id": "rimshot",
+     "name": "Rimshot",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "rim-only",
+     "name": "Rim only",
+     "fb": [
+      "rimshot",
+      "center"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "floor-tom-2",
+   "name": "Floor tom 2",
+   "group": "Toms",
+   "fb": [
+    "floor-tom-1"
+   ],
+   "arts": [
+    {
+     "id": "center",
+     "name": "Center",
+     "fb": []
+    },
+    {
+     "id": "rimshot",
+     "name": "Rimshot",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "rim-only",
+     "name": "Rim only",
+     "fb": [
+      "rimshot",
+      "center"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "floor-tom-3",
+   "name": "Floor tom 3",
+   "group": "Toms",
+   "fb": [
+    "floor-tom-2",
+    "floor-tom-1"
+   ],
+   "arts": [
+    {
+     "id": "center",
+     "name": "Center",
+     "fb": []
+    },
+    {
+     "id": "rimshot",
+     "name": "Rimshot",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "rim-only",
+     "name": "Rim only",
+     "fb": [
+      "rimshot",
+      "center"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ride",
+   "name": "Ride",
+   "group": "Cymbals",
+   "fb": [],
+   "arts": [
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": []
+    },
+    {
+     "id": "edge",
+     "name": "Edge",
+     "fb": [
+      "bow"
+     ]
+    },
+    {
+     "id": "bell",
+     "name": "Bell",
+     "fb": [
+      "bow"
+     ]
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "crash-1",
+   "name": "Crash 1",
+   "group": "Cymbals",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "crash-2",
+   "name": "Crash 2",
+   "group": "Cymbals",
+   "fb": [
+    "crash-1"
+   ],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "crash-3",
+   "name": "Crash 3",
+   "group": "Cymbals",
+   "fb": [
+    "crash-2",
+    "crash-1"
+   ],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "crash-4",
+   "name": "Crash 4",
+   "group": "Cymbals",
+   "fb": [
+    "crash-3",
+    "crash-2",
+    "crash-1"
+   ],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "china-1",
+   "name": "China 1",
+   "group": "Cymbals",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "china-2",
+   "name": "China 2",
+   "group": "Cymbals",
+   "fb": [
+    "china-1"
+   ],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "splash-1",
+   "name": "Splash 1",
+   "group": "Cymbals",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "splash-2",
+   "name": "Splash 2",
+   "group": "Cymbals",
+   "fb": [
+    "splash-1"
+   ],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "stack-1",
+   "name": "Stack 1",
+   "group": "Cymbals",
+   "fb": [
+    "china-1"
+   ],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    },
+    {
+     "id": "choke",
+     "name": "Choke",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "cowbell",
+   "name": "Cowbell",
+   "group": "Percussion",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "tambourine",
+   "name": "Tambourine",
+   "group": "Percussion",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    }
+   ]
+  }
+ ]
+}

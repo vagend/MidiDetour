@@ -1,0 +1,62 @@
+# Midi Detour
+
+Routes drum MIDI live between drum plugins by standard hit name instead of note number. Example: play an EZdrummer 3 groove with its cymbals sent to GGD One Kit Wonder: Metal.
+
+Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
+
+## What the user wants
+
+- One standard naming scheme for drum hits and articulations. Each drum program's map is assigned to those names, saved, and reused.
+- A plugin that lets them pick which kit parts play on which drum software, using the saved maps.
+- Live use, meaning playing back EZdrummer grooves from a DAW. Not an e-drum kit, and not converting .mid files.
+- Not tailored to one DAW. They use Reaper on an M5 MacBook Pro.
+- A GUI for importing, saving and editing maps.
+- Verify things before claiming they are true: check sources, build, or run it. Say plainly what is untested.
+
+## Layout
+
+- `Source/DrumCore.h`: matching logic. Plain C++, no JUCE.
+- `Source/PluginProcessor.*`, `Source/PluginEditor.*`: the JUCE plugin.
+- `CMakeLists.txt`, `build.sh`: build and install the VST3. JUCE 8.0.13 is downloaded on the first build.
+- `test/`: checks DrumCore.h against the app's results. `test/run.sh` runs it.
+- `app/drum-name-assistant.html`: the map editor. One self-contained page; open it in a browser.
+- `kits/`: the built-in presets in the app's file formats.
+- `docs/drum-names-spec.md`: naming scheme, fallback rules and file formats. Read it before changing matching or file formats.
+- `archive/drum-map-studio.html`: the first version of the app, replaced by Drum Name Assistant. Reference only.
+
+## Commands
+
+- `test/run.sh`: run after any change to DrumCore.h. Running the test binary from another folder reads no expected results and still exits 0, so use the script.
+- `./build.sh`: macOS only. Needs Apple's command line tools and CMake. Installs to `~/Library/Audio/Plug-Ins/VST3/Midi Detour.vst3`.
+
+## Rules
+
+- This project is meant for the public repo github.com/vagend/MidiDetour. Keep private details out of it.
+- Opened files may come from strangers. The app checks IDs in `cleanRows` and `cleanStd` before showing them; keep that when adding file types.
+- The matching logic exists twice: `resolveStd` in the app and `Source/DrumCore.h`. Change both together, and update the spec.
+- Standard IDs (`snare:rimshot`) never change once created. Display names can.
+- The app is the editor. The plugin only reads its project file.
+
+## Decisions
+
+- VST3 only. VST3 has no MIDI-effect type, so the plugin is an instrument with silent audio output. No AU, because Reaper doesn't pass MIDI out of AU plugins.
+- Each kit's output channel is its position in the project's kit list.
+- A browser-based live router was dropped, because grooves play back from a DAW track.
+- Drumverter.com is a similar tool. It converts whole kits in files, with no per-part routing.
+
+- Sharing: **Share on GitHub** opens a pre-filled post in the repo's Discussions (Show and tell). The user presses Start discussion there, so the app needs no GitHub token or server. Links over 6,000 characters copy the post to paste instead. Pasting a shared post into Import kit file loads the kit.
+
+## Status
+
+- Matching logic: 117 of 117 EZdrummer 3 to GGD notes match the app.
+- Plugin source: compile-checked against JUCE 8.0.13 in November 2026 on Linux (syntax only).
+- As of the move there was no `build/` folder here: no full Mac build is known to have been done, and the plugin has not been run in Reaper.
+
+## Next steps
+
+1. Run `./build.sh` and fix what fails.
+2. Try it in Reaper: groove on a track, Midi Detour first in the FX chain, one kit, then cymbals split to GGD.
+3. Confirm EZdrummer grooves can be dragged to a DAW track as MIDI. The workflow depends on it.
+4. Split the grouped EZdrummer 3 notes (snare edge, ruff and flam sit under `snare:center`) using the EZdrummer 3 MIDI chart PDF. The PDF is not in this folder; ask the user for it.
+5. Test the app's Listen button. It needs Web MIDI (Chrome or Edge, not Safari).
+6. Add a per-group routing view to the app. Today that is set only in the plugin.

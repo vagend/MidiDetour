@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drum Map Studio</title>
+<style>
+:root{--bg:#edf0f3;--fg:#16212b;--mut:#5d6b78;--card:#fff;--line:#d3dae1;--acc:#1b6f8c;--accfg:#fff;--bad:#b3261e;--ok:#2d7a4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12181e;--fg:#e4eaef;--mut:#92a0ac;--card:#1b242c;--line:#2d3944;--acc:#58b3d3;--accfg:#08161d;--bad:#ff8a80;--ok:#7fd49c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12181e;--fg:#e4eaef;--mut:#92a0ac;--card:#1b242c;--line:#2d3944;--acc:#58b3d3;--accfg:#08161d;--bad:#ff8a80;--ok:#7fd49c}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 24px;padding:16px 20px 0}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:6px 10px;font:inherit;color:var(--mut);cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
+main{padding:16px 20px 40px;max-width:1100px}
+.lay{display:grid;grid-template-columns:230px 1fr;gap:20px}
+@media(max-width:720px){.lay{grid-template-columns:1fr}}
+button,select,input,textarea{font:inherit;color:inherit}
+.b{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
+.b.p{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.b:focus-visible,input:focus-visible,select:focus-visible,nav button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.kl{list-style:none;margin:0 0 10px;padding:0}
+.kl li{padding:8px 10px;border-left:3px solid var(--line);cursor:pointer;margin-bottom:2px}
+.kl li.on{border-color:var(--acc);background:var(--card);font-weight:600}
+.kl small{display:block;color:var(--mut);font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line)}
+th,td{padding:4px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--mut);font-size:13px}
+tr.g td{background:var(--bg);font-weight:700;padding-top:10px}
+td.n input{width:64px;font-variant-numeric:tabular-nums}
+.al{width:130px}
+.wrap{overflow-x:auto}
+.mut{color:var(--mut)}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.nm{font-variant-numeric:tabular-nums;min-width:48px;display:inline-block}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);width:min(560px,92vw)}
+dialog textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,monospace}
+.note{background:var(--card);border-left:3px solid var(--acc);padding:8px 12px;margin-bottom:14px}
+</style></head><body>
+<header><h1>Drum Map Studio</h1><nav id="nav"></nav><span class="row" style="margin:0 0 0 auto"><button class="b" data-act="psave">Save project</button><button class="b" data-act="pload">Load project</button></span></header>
+<main id="app"></main>
+<dialog id="dlg"><div id="dlgbody"></div></dialog>
+<script>
+const PARTS=[];
+const add=(id,name,group,arts)=>PARTS.push({id,name,group,arts});
+add('kick','Kick','Kick',['Hit']);
+add('snare','Snare','Snare',['Hit','Rimshot','Sidestick','Ghost']);
+add('hihat','Hi-hat','Hi-hat',['Closed tip','Closed shaft','Half open','Open','Pedal','Foot splash']);
+['Rack tom 1','Rack tom 2','Rack tom 3','Floor tom 1','Floor tom 2'].forEach((n,i)=>add('tom'+(i+1),n,'Toms',['Hit','Rim']));
+add('ride','Ride','Cymbals',['Bow','Edge','Bell','Choke']);
+[1,2,3,4].forEach(i=>add('crash'+i,'Crash '+i,'Cymbals',['Hit','Choke']));
+add('china','China','Cymbals',['Hit','Choke']);
+add('splash1','Splash 1','Cymbals',['Hit','Choke']);add('splash2','Splash 2','Cymbals',['Hit','Choke']);
+add('perc','Percussion','Percussion',['Cowbell','Tambourine']);
+const GROUPS=[...new Set(PARTS.map(p=>p.group))];
+const KEYS=PARTS.flatMap(p=>p.arts.map(a=>({key:p.id+'|'+a,part:p,art:a})));
+const GM={'kick|Hit':36,'snare|Hit':38,'snare|Sidestick':37,'hihat|Closed tip':42,'hihat|Pedal':44,'hihat|Open':46,'tom1|Hit':50,'tom2|Hit':48,'tom3|Hit':45,'tom4|Hit':43,'crash1|Hit':49,'crash2|Hit':57,'china|Hit':52,'splash1|Hit':55,'ride|Bow':51,'ride|Bell':53,'ride|Edge':59,'perc|Tambourine':54,'perc|Cowbell':56};
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const nname=n=>n==null||n==='' ?'':NN[n%12]+(Math.floor(n/12)-2); // C3 = 60
+const uid=()=>Math.random().toString(36).slice(2,9);
+const clr=id=>Object.keys(S.subs).forEach(k=>{if(k.split('>')[1].startsWith(id+'|'))delete S.subs[k]});
+const alts=e=>String(e.alts||'').split(/[ ,]+/).filter(x=>x!=='').map(Number).filter(n=>n>=0&&n<=127);
+const EZ3={'kick|Hit':[36,[35,34]],'snare|Hit':[38,[39,33,66,68,69,70,125,6],'Center / Edge / Ruff / Flam'],'snare|Rimshot':[40,[71,76,126],'Rimshot / Rim Only'],'snare|Sidestick':[37,[67,127]],
+'hihat|Closed tip':[42,[11,61,63,119],'Closed Tip / Tight Tip'],'hihat|Closed shaft':[22,[65,122,62],'Closed Edge / Tight Edge'],'hihat|Half open':[64,[120,24],'Open Edge 0-1'],'hihat|Open':[46,[25,26,60,121,123,124,12,13,14,15,16,17],'Open Edge 2-5 / Open Tip'],'hihat|Pedal':[44,[10,21],'Pedal Closed'],'hihat|Foot splash':[23,[],'Pedal Open'],
+'tom1|Hit':[48,[]],'tom1|Rim':[82,[81],'Rimshot / Rim Only'],'tom2|Hit':[47,[]],'tom2|Rim':[80,[79],'Rimshot / Rim Only'],'tom3|Hit':[45,[]],'tom3|Rim':[78,[77],'Rimshot / Rim Only'],'tom4|Hit':[43,[]],'tom4|Rim':[75,[74],'Rimshot / Rim Only'],'tom5|Hit':[41,[]],'tom5|Rim':[73,[72],'Rimshot / Rim Only'],
+'ride|Bow':[51,[29,104,108,111,113,116],'Bow Tip'],'ride|Edge':[59,[52,110,115]],'ride|Bell':[53,[30,85,88,90,92,93,97,100,102,105,109,112,114,117]],'ride|Choke':[54,[118],'Muted Hit'],
+'crash1|Hit':[55,[84,86,87],'Crash / Bow Tip'],'crash1|Choke':[56,[83],'Muted Hit'],'crash2|Hit':[49,[27,28,89,91],'Crash / Bow Tip'],'crash2|Choke':[50,[94],'Muted Hit'],'crash3|Hit':[57,[31,32,101,103],'Crash / Bow Tip'],'crash3|Choke':[58,[106,107],'Muted Hit'],'crash4|Hit':[98,[96],'Crash / Bow Tip'],'crash4|Choke':[99,[95],'Muted Hit'],
+'perc|Tambourine':[3,[],'Shake Hit Immediate']};
+const GGD={'kick|Hit':[24,[22,23],'Kick / Alt / Left'],'snare|Hit':[26,[],'Snare'],'snare|Sidestick':[30,[],'Side Stick'],'tom1|Hit':[33,[],'Rack Tom 1'],'tom2|Hit':[34,[],'Rack Tom 2'],'tom4|Hit':[35,[],'Floor Tom 1'],'tom5|Hit':[36,[],'Floor Tom 2'],
+'hihat|Closed tip':[43,[41],'Closed Tip / Tight Tip'],'hihat|Closed shaft':[44,[42],'Closed Edge / Tight Edge'],'hihat|Half open':[45,[],'Open 1'],'hihat|Open':[46,[47],'Open 2 / Open 3'],'hihat|Pedal':[48,[],'Pedal'],
+'crash1|Hit':[52,[],'Crash 1'],'crash1|Choke':[53,[],'Crash 1 (Mute)'],'crash2|Hit':[54,[],'Crash 2'],'crash2|Choke':[55,[],'Crash 2 (Mute)'],'crash3|Hit':[58,[],'Crash 3'],'crash3|Choke':[59,[],'Crash 3 (Mute)'],
+'ride|Bow':[62,[],'Ride'],'ride|Bell':[61,[],'Ride Bell'],'china|Hit':[65,[],'China 1'],'china|Choke':[66,[],'China 1 (Mute)'],'splash1|Hit':[73,[],'Splash 1'],'splash1|Choke':[74,[],'Splash 1 (Mute)'],'splash2|Hit':[75,[],'Splash 2'],'splash2|Choke':[76,[],'Splash 2 (Mute)']};
+const GP8={'kick|Hit':[36,[35],'Bass Drum 1 / 2'],'snare|Hit':[38,[40],'Snare Drum 1 / 2'],'snare|Sidestick':[37,[],'Side Stick, Rimshot'],'hihat|Closed tip':[42,[],'Closed Hi-hat'],'hihat|Open':[46,[],'Open Hi-hat'],'hihat|Pedal':[44,[],'Pedal Hi-hat'],
+'tom1|Hit':[50,[],'High Tom 1'],'tom2|Hit':[48,[],'High Tom 2'],'tom3|Hit':[47,[45],'Mid Tom 1 / 2'],'tom4|Hit':[43,[],'Low Tom 1'],'tom5|Hit':[41,[],'Low Tom 2'],
+'crash1|Hit':[49,[],'Crash Cymbal 1'],'crash2|Hit':[57,[],'Crash Cymbal 2'],'ride|Bow':[51,[],'Ride Cymbal 1'],'ride|Edge':[59,[],'Ride Cymbal 2'],'ride|Bell':[53,[],'Ride Bell'],'china|Hit':[52,[],'Chinese Cymbal'],'splash1|Hit':[55,[],'Splash Cymbal'],
+'perc|Cowbell':[56,[],'Cowbell'],'perc|Tambourine':[54,[],'Tambourine']};
+let S={kits:[],sel:null,src:null,targets:{},subs:{},tab:'kits'};
+try{const j=localStorage.getItem('dms');if(j)S=Object.assign(S,JSON.parse(j))}catch(e){}
+const save=()=>{try{localStorage.setItem('dms',JSON.stringify(S))}catch(e){}};
+if(!S.kits.length){S.kits.push({id:uid(),name:'General MIDI',vendor:'GM',notes:Object.fromEntries(Object.entries(GM).map(([k,v])=>[k,{note:v,label:''}]))});S.sel=S.src=S.kits[0].id}
+const kit=id=>S.kits.find(k=>k.id==id);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let learn=null;
+async function initMidi(){try{const m=await navigator.requestMIDIAccess();m.inputs.forEach(i=>i.onmidimessage=e=>{const[s,n,v]=e.data;if((s&0xf0)==0x90&&v>0&&learn){const k=kit(S.sel);k.notes[learn]=Object.assign(k.notes[learn]||{label:''},{note:n});learn=null;save();render()}})}catch(e){}}
+initMidi();
+
+function render(){
+ $('#nav').innerHTML=[['kits','Kit maps'],['route','Routing']].map(([t,l])=>`<button class="${S.tab==t?'on':''}" data-tab="${t}">${l}</button>`).join('');
+ $('#app').innerHTML=S.tab=='kits'?kitsView():routeView();
+}
+function kitsView(){
+ const k=kit(S.sel);
+ const list=S.kits.map(x=>`<li class="${x.id==S.sel?'on':''}" data-sel="${x.id}">${esc(x.name)}<small>${esc(x.vendor)} · ${Object.values(x.notes).filter(n=>n.note!=='').length} mapped</small></li>`).join('');
+ let rows='';
+ GROUPS.forEach(g=>{rows+=`<tr class="g"><td colspan="6">${g}</td></tr>`;
+  KEYS.filter(r=>r.part.group==g).forEach(r=>{const e=k.notes[r.key]||{};
+   rows+=`<tr><td>${r.part.name} · ${r.art}</td><td class="n"><input type="number" min="0" max="127" value="${e.note??''}" data-note="${r.key}" aria-label="Note for ${r.part.name} ${r.art}"></td><td class="nm mut" id="nn-${CSS.escape(r.key)}">${nname(e.note)}</td><td><input class="al" value="${esc(e.alts)}" placeholder="e.g. 35, 34" data-alts="${r.key}" aria-label="Extra notes for ${r.part.name} ${r.art}"></td><td><input value="${esc(e.label)}" placeholder="Name in this plugin" data-label="${r.key}" aria-label="Plugin name for ${r.part.name} ${r.art}"></td><td><button class="b" data-learn="${r.key}">${learn==r.key?'Play a pad…':'Learn'}</button></td></tr>`})});
+ return `<div class="lay"><div><ul class="kl">${list}</ul><div class="row"><button class="b p" data-act="new">New kit</button><button class="b" data-act="import">Import</button><button class="b" data-act="ez3">Add EZdrummer 3</button><button class="b" data-act="ggd">Add GGD Metal</button><button class="b" data-act="gp8">Add Guitar Pro 8</button></div></div>
+ <div><div class="row"><input id="kn" value="${esc(k.name)}" aria-label="Kit name"><input id="kv" value="${esc(k.vendor)}" placeholder="Software / vendor" aria-label="Vendor"><button class="b" data-act="export">Export file</button><button class="b" data-act="dup">Duplicate</button><button class="b" data-act="del">Delete</button></div>
+ <p class="note">Enter the note this plugin plays for each generic slot, or press Learn and hit a pad on your MIDI kit. Leave blank what the kit doesn't have. Octave naming: C3 = note 60.</p>
+ <div class="wrap"><table><tr><th>Generic slot</th><th>Note</th><th></th><th>Also plays</th><th>Plugin's own name</th><th></th></tr>${rows}</table></div></div></div>`;
+}
+function resolve(src,targets){
+ const out=[];
+ KEYS.forEach(r=>{const s=src.notes[r.key];if(!s||s.note==='')return;
+  const tk=kit(targets[r.part.id]||src.id)||src;let t=tk.notes[r.key],fb=false;
+  if(!t||t.note===''){fb=true;const alt=r.part.arts.map(a=>tk.notes[r.part.id+'|'+a]).find(x=>x&&x.note!=='');t=alt}
+  let sub=false,silent=false;const sv=S.subs&&S.subs[src.id+'>'+r.key];
+  if(sv=='-'){t=null;silent=true}else if(sv&&tk.notes[sv]&&tk.notes[sv].note!==''&&tk.notes[sv].note!=null){t=tk.notes[sv];sub=true;fb=false}
+  [s.note,...alts(s)].forEach(n=>out.push({r,inNote:n,tk,out:t?t.note:null,fb,sub,silent}))});
+ return out;
+}
+function routeView(){
+ const src=kit(S.src)||S.kits[0];
+ const gsel=g=>`<select data-grp="${g}"><option value="">Set all ${g.toLowerCase()} to…</option>${S.kits.map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join('')}</select>`;
+ const res=resolve(src,S.targets);
+ const sb=res.filter(x=>x.sub).length,sl=res.filter(x=>x.silent).length,miss=res.filter(x=>x.out==null&&!x.silent).length,fb=res.filter(x=>x.fb&&x.out!=null&&!x.sub).length;
+ const seen={},fx=[];res.forEach(x=>{if(!seen[x.r.key]){seen[x.r.key]=1;if(x.out==null||x.fb||x.sub||x.silent)fx.push(x)}});
+ const fixRows=fx.map(x=>{const cur=S.subs[src.id+'>'+x.r.key]||'';const os=KEYS.filter(k=>{const n=x.tk.notes[k.key];return n&&n.note!==''&&n.note!=null}).map(k=>`<option value="${k.key}" ${cur==k.key?'selected':''}>${k.part.name} · ${k.art} (${x.tk.notes[k.key].note})</option>`).join('');return `<tr><td>${x.r.part.name} · ${x.r.art}</td><td>${esc(x.tk.name)}</td><td class="${x.out==null&&!x.silent?'bad':'mut'}">${x.silent?'silent':x.out==null?'no match':x.sub?'your choice':'fallback'}</td><td><select data-sub="${x.r.key}" aria-label="Substitute for ${x.r.part.name} ${x.r.art}"><option value="">Auto</option><option value="-" ${cur=='-'?'selected':''}>Silent</option>${os}</select></td></tr>`}).join('');
+ const partRows=PARTS.map(p=>`<tr><td>${p.name}</td><td><select data-target="${p.id}">${S.kits.map(k=>`<option value="${k.id}" ${(S.targets[p.id]||src.id)==k.id?'selected':''}>${esc(k.name)}</option>`).join('')}</select></td></tr>`).join('');
+ const tr=res.map(x=>`<tr><td>${x.r.part.name} · ${x.r.art}</td><td class="nm">${x.inNote} <span class="mut">${nname(x.inNote)}</span></td><td>${esc(x.tk.name)}</td><td class="nm ${x.out==null&&!x.silent?'bad':x.fb||x.silent?'mut':'ok'}">${x.silent?'silent':x.out==null?'no match':x.out+' '+nname(x.out)+(x.fb?' (fallback)':x.sub?' (your choice)':'')}</td></tr>`).join('');
+ return `<p class="note">Pick the kit your MIDI was written for, then choose which kit plays each part. The table shows exactly how every incoming note will be translated.</p>
+ <div class="row"><label>MIDI was written for <select id="src">${S.kits.map(k=>`<option value="${k.id}" ${k.id==src.id?'selected':''}>${esc(k.name)}</option>`).join('')}</select></label>${GROUPS.map(gsel).join('')}<button class="b p" data-act="jsfx">Reaper JSFX</button><button class="b" data-act="exprt">Export routing</button></div>
+ <div class="lay"><div class="wrap"><table><tr><th>Part</th><th>Plays on</th></tr>${partRows}</table></div>
+ <div><p>${res.length} notes · ${res.length-miss-fb-sb-sl} exact · ${fb} approximated · ${sb} your substitutions · ${sl} silenced · <span class="${miss?'bad':'ok'}">${miss} dropped</span></p>${fixRows?`<h3>Resolve unmatched</h3><p class="mut">Choose where each unmatched drum plays instead. Auto keeps the default.</p><div class="wrap"><table><tr><th>Slot</th><th>Kit</th><th>Now</th><th>Play on instead</th></tr>${fixRows}</table></div><h3>Every note</h3>`:''}<div class="wrap"><table><tr><th>Slot</th><th>In</th><th>Kit</th><th>Out</th></tr>${tr}</table></div></div></div>`;
+}
+function dlg(html){$('#dlgbody').innerHTML=html;$('#dlg').showModal()}
+function showJson(title,obj,hint){dlg(`<h3>${title}</h3><p class="mut">${hint}</p><textarea id="ta" readonly>${esc(typeof obj=='string'?obj:JSON.stringify(obj,null,1))}</textarea><div class="row"><button class="b p" id="cp">Copy</button><button class="b" id="cl">Close</button></div>`);
+ $('#ta').select();$('#cp').onclick=()=>{$('#ta').select();try{navigator.clipboard.writeText($('#ta').value)}catch(e){document.execCommand('copy')}};$('#cl').onclick=()=>$('#dlg').close()}
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.dataset.tab){S.tab=t.dataset.tab;return render()}
+ const li=t.closest('[data-sel]');if(li){S.sel=li.dataset.sel;return render()}
+ if(t.dataset.learn){learn=learn==t.dataset.learn?null:t.dataset.learn;return render()}
+ const a=t.dataset.act,k=kit(S.sel);if(!a)return;
+ if(a=='new'){const n={id:uid(),name:'New kit',vendor:'',notes:{}};S.kits.push(n);S.sel=n.id;save();render()}
+ if(a=='ez3'||a=='ggd'||a=='gp8'){const D={ez3:EZ3,ggd:GGD,gp8:GP8}[a];const nm0={ez3:['EZdrummer 3 Main Room','Toontrack'],ggd:['GGD One Kit Wonder: Metal','GetGood Drums'],gp8:['Guitar Pro 8','Arobas Music']}[a];const n={id:uid(),name:nm0[0],vendor:nm0[1],notes:Object.fromEntries(Object.entries(D).map(([k,v])=>[k,{note:v[0],alts:v[1].join(', '),label:v[2]||''}]))};S.kits.push(n);S.sel=n.id;save();render()}
+ if(a=='dup'){const n=JSON.parse(JSON.stringify(k));n.id=uid();n.name+=' copy';S.kits.push(n);S.sel=n.id;save();render()}
+ if(a=='del'&&S.kits.length>1&&confirm('Delete "'+k.name+'"?')){S.kits=S.kits.filter(x=>x!=k);S.sel=S.kits[0].id;S.targets={};save();render()}
+ if(a=='export')showJson('Kit map file',{format:'drumap-kit',version:1,name:k.name,vendor:k.vendor,notes:k.notes},'Copy this and save it as a .json file, for example "'+k.name+'.drumap.json".');
+ if(a=='import'){dlg(`<h3>Import kit map</h3><input type="file" id="fi" accept=".json"><p class="mut">or paste the file contents:</p><textarea id="ta"></textarea><div class="row"><button class="b p" id="go">Import</button><button class="b" id="cl">Close</button></div><p id="er" class="bad"></p>`);
+  const go=txt=>{try{const o=JSON.parse(txt);if(o.format!='drumap-kit')throw 0;S.kits.push({id:uid(),name:o.name,vendor:o.vendor||'',notes:o.notes});S.sel=S.kits.at(-1).id;save();$('#dlg').close();render()}catch(x){$('#er').textContent='That isn\'t a kit map file made by this tool.'}};
+  $('#go').onclick=()=>go($('#ta').value);$('#cl').onclick=()=>$('#dlg').close();$('#fi').onchange=ev=>ev.target.files[0].text().then(go)}
+ if(a=='psave')showJson('Project file',{format:'drumap-project',version:1,kits:S.kits,sel:S.sel,src:S.src,targets:S.targets,subs:S.subs},'Copy this and save it as a .json file, for example my-drum-project.json. Load project brings it back, on any computer.');
+ if(a=='pload'){dlg(`<h3>Load project</h3><p class="mut">This replaces your current kits, routing and substitutions. Save your current project first if you want to keep it.</p><input type="file" id="fi" accept=".json"><p class="mut">or paste the file contents:</p><textarea id="ta"></textarea><div class="row"><button class="b p" id="go">Load</button><button class="b" id="cl">Close</button></div><p id="er" class="bad"></p>`);
+  const go=txt=>{try{const o=JSON.parse(txt);if(o.format!='drumap-project'||!Array.isArray(o.kits)||!o.kits.length)throw 0;S.kits=o.kits;S.sel=o.sel&&kit(o.sel)?o.sel:o.kits[0].id;S.src=o.src&&kit(o.src)?o.src:o.kits[0].id;S.targets=o.targets||{};S.subs=o.subs||{};save();$('#dlg').close();render()}catch(x){$('#er').textContent='That is not a project file made by this tool.'}};
+  $('#go').onclick=()=>go($('#ta').value);$('#cl').onclick=()=>$('#dlg').close();$('#fi').onchange=ev=>ev.target.files[0].text().then(go)}
+ if(a=='jsfx'){const src=kit(S.src),res=resolve(src,S.targets),used=[...new Set(res.map(x=>x.tk.id))];
+  const L=res.map(x=>x.out==null?`nm[${x.inNote}]=-1;`:`nm[${x.inNote}]=${x.out};ch[${x.inNote}]=${used.indexOf(x.tk.id)};`).join('\n');
+  const code=`desc:Drum Router (${src.name} to ${used.map(i=>kit(i).name).join(', ')})\n// MIDI channel -> kit: ${used.map((id,i)=>(i+1)+' = '+kit(id).name).join('; ')}\n// Notes with no match on the target kit are dropped.\n\n@init\nnm=0;ch=128;\ni=0;while(i<128){nm[i]=i;ch[i]=0;i+=1;}\n${L}\n\n@block\nwhile(midirecv(ofs,m1,m2,m3)){\n  st=m1&$xF0;\n  (st==$x80||st==$x90||st==$xA0)?(\n    o=nm[m2];\n    o>=0?midisend(ofs,st|ch[m2],o,m3);\n  ):midisend(ofs,m1,m2,m3);\n);\n`;
+  showJson('Reaper JSFX: Drum Router',code,'Save this text as a file named drum_router in the Effects folder (Options > Show REAPER resource path in explorer/finder). Add JS: Drum Router as an FX on your groove track, then send that track to each kit track with the send MIDI source set to the channel listed in the first comment line.')}
+ if(a=='exprt'){const src=kit(S.src),res=resolve(src,S.targets),used=[...new Set(res.map(x=>x.tk.id))];
+  showJson('Routing file',{format:'drumap-routing',version:1,source:src.name,outputs:used.map((id,i)=>({channel:i+1,kit:kit(id).name})),routes:res.map(x=>({in:x.inNote,part:x.r.part.id,articulation:x.r.art,kit:x.tk.name,channel:used.indexOf(x.tk.id)+1,out:x.out}))},'This is the lookup table a plugin needs: each incoming note, which kit plays it, and the translated note.')}
+});
+document.addEventListener('input',e=>{
+ const t=e.target,k=kit(S.sel);
+ if(t.dataset.note){const v=t.value===''?'':Math.max(0,Math.min(127,+t.value));k.notes[t.dataset.note]=Object.assign(k.notes[t.dataset.note]||{label:''},{note:v});const c=document.getElementById('nn-'+CSS.escape(t.dataset.note));if(c)c.textContent=nname(v)}
+ if(t.dataset.alts){k.notes[t.dataset.alts]=Object.assign(k.notes[t.dataset.alts]||{note:'',label:''},{alts:t.value})}
+ if(t.dataset.label){k.notes[t.dataset.label]=Object.assign(k.notes[t.dataset.label]||{note:''},{label:t.value})}
+ if(t.id=='kn'||t.id=='kv'){k[t.id=='kn'?'name':'vendor']=t.value}
+ save()});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id=='src'){S.src=t.value;S.targets={}}
+ else if(t.dataset.sub){const k=(kit(S.src)||S.kits[0]).id+'>'+t.dataset.sub;if(t.value)S.subs[k]=t.value;else delete S.subs[k]}
+ else if(t.dataset.target){S.targets[t.dataset.target]=t.value;clr(t.dataset.target)}
+ else if(t.dataset.grp){if(!t.value)return;PARTS.filter(p=>p.group==t.dataset.grp).forEach(p=>{S.targets[p.id]=t.value;clr(p.id)})}
+ else if(t.id=='kn'||t.id=='kv')return render();
+ else return;
+ save();render()});
+render();
+</script></body></html>
