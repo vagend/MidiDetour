@@ -32,6 +32,7 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 
 ## Rules
 
+- Use only GitHub features that are free for a public repo on a free personal account: Discussions, Pages, the public API without a login, and standard Actions runners. The repo must stay public for Pages to work.
 - This project is meant for the public repo github.com/vagend/MidiDetour. Keep private details out of it.
 - Opened files may come from strangers. The app checks IDs in `cleanRows` and `cleanStd` before showing them; keep that when adding file types.
 - The matching logic exists twice: `resolveStd` in the app and `Source/DrumCore.h`. Change both together, and update the spec.
@@ -46,6 +47,8 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 - Drumverter.com is a similar tool. It converts whole kits in files, with no per-part routing.
 
 - Sharing: **Share on GitHub** opens a pre-filled post in the repo's Discussions (Show and tell). The user presses Start discussion there, so the app needs no GitHub token or server. Links over 6,000 characters copy the post to paste instead. Pasting a shared post into Import kit file loads the kit.
+- **Shared maps** tab: reads this repo's Discussions from GitHub's public API, signed out (60 reads an hour per internet address). It lists Show and tell posts that contain a kit file. Everything in a post is untrusted: `readPost` cleans it.
+- Hosting: GitHub Pages from `main`, root folder, at https://vagend.github.io/MidiDetour/. `index.html` forwards to the app. The user has to turn Pages on in the repo settings.
 
 ## Status
 

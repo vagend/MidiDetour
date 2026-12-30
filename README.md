@@ -31,9 +31,9 @@ channel listed for that kit.
 - No project loaded: MIDI passes through untouched. The plugin outputs silence.
 
 ## Make and share drum maps
-Download `app/drum-name-assistant.html` and open it in a browser. It is one page with nothing to install.
+Open the [Drum Name Assistant](https://vagend.github.io/MidiDetour/) in a browser. There is nothing to install.
 - **Share on GitHub** (Kit files tab) opens a post in this repo's [Discussions](https://github.com/vagend/MidiDetour/discussions/categories/show-and-tell) with your map in it. You need a GitHub account.
-- To use someone's map, copy it from their post and paste it into **Import kit file**.
+- **Shared maps** lists what people have posted. Press **Add to my kits** to use one.
 
 ## Files
 - app/: the Drum Name Assistant. kits/: its built-in presets. docs/: the naming scheme and file formats.

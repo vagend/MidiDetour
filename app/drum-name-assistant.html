@@ -45,6 +45,10 @@ tr.dup td.n input{border-color:var(--bad)}
 dialog{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);width:min(600px,92vw)}
 dialog textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,monospace}
 .note{background:var(--card);border-left:3px solid var(--acc);padding:8px 12px;margin-bottom:14px}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px}
+.map{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.map h3{margin:0}.map p{margin:0}.map .row{margin:auto 0 0;padding-top:4px}
+.about{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pill{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);margin:2px 4px 2px 0}
 </style></head><body>
 <header><h1>Drum Name Assistant</h1><nav id="nav"></nav><span class="row" style="margin:0 0 0 auto"><button class="b" data-act="psave">Save project</button><button class="b" data-act="open">Open file</button></span></header>
@@ -175,8 +179,9 @@ async function play(n){if(!midi.acc){await midiConnect();if(!midi.acc)return}con
 // ---------- Views ----------
 let arm=null;
 function render(){
- $('#nav').innerHTML=[['std','Standard names'],['kits','Kit files'],['merge','Merge check']].map(([t,l])=>`<button class="${S.tab==t?'on':''}" data-tab="${t}">${l}</button>`).join('');
- $('#app').innerHTML=S.tab=='std'?stdView():S.tab=='merge'?mergeView():kitView();
+ $('#nav').innerHTML=[['std','Standard names'],['kits','Kit files'],['merge','Merge check'],['shared','Shared maps']].map(([t,l])=>`<button class="${S.tab==t?'on':''}" data-tab="${t}">${l}</button>`).join('');
+ $('#app').innerHTML=S.tab=='std'?stdView():S.tab=='merge'?mergeView():S.tab=='shared'?sharedView():kitView();
+ if(S.tab=='shared'&&shared.state=='idle')loadShared();
 }
 function armBtn(key,label,armed,extra=''){return `<button class="b ${arm==key?'arm':''}" data-act="${key.split('|')[0]}" ${extra}>${arm==key?armed:label}</button>`}
 
@@ -206,7 +211,7 @@ function stdOptions(){return [...new Set(S.std.map(p=>p.group))].map(g=>`<optgro
 
 function kitView(){
  const list=S.kits.map(x=>`<li class="${x.id==S.sel?'on':''}" data-sel="${x.id}">${esc(x.name)}<small>${esc(x.vendor)} · ${x.rows.length} notes</small></li>`).join('');
- const side=`<div><ul class="kl">${list}</ul><div class="row"><button class="b p" data-act="newkit">New kit</button><button class="b" data-act="open">Import kit file</button><a class="b" href="${SHARE_LIST}" target="_blank" rel="noopener">Browse shared maps</a><button class="b" data-act="ez3">Add EZdrummer 3</button><button class="b" data-act="ggd">Add GGD Metal</button></div></div>`;
+ const side=`<div><ul class="kl">${list}</ul><div class="row"><button class="b p" data-act="newkit">New kit</button><button class="b" data-act="open">Import kit file</button><button class="b" data-tab="shared">Browse shared maps</button><button class="b" data-act="ez3">Add EZdrummer 3</button><button class="b" data-act="ggd">Add GGD Metal</button></div></div>`;
  const k=kit(S.sel)||S.kits[0];
  if(!k)return `<div class="lay">${side}<p class="note">No kits yet. Make a new one, import a kit file, or add one of the presets.</p></div>`;
  S.sel=k.id;
@@ -279,13 +284,13 @@ const cleanStd=ps=>arr(ps).filter(p=>p&&okId(p.id)).map(p=>({id:p.id,name:String
 const fileText=t=>{const m=String(t).match(/```(?:json)?\s*\n([\s\S]*?)\n\s*```/);return m?m[1]:t};
 
 // ---------- Sharing to GitHub Discussions ----------
-const SHARE_REPO='https://github.com/vagend/MidiDetour',SHARE_CAT='show-and-tell';
+const SHARE_REPO='https://github.com/vagend/MidiDetour',SHARE_CAT='show-and-tell',APP_URL='https://vagend.github.io/MidiDetour/';
 const SHARE_LIST=SHARE_REPO+'/discussions/categories/'+SHARE_CAT;
 const SHARE_MAX=6000; // longest link we pre-fill; bigger maps are pasted instead
 const kitObj=k=>({format:'drum-names-kit',version:1,name:k.name,vendor:k.vendor,notes:k.rows.map(r=>({note:r.note,name:r.name,std:r.std,main:!!(r.std&&mainRow(k,r.std)===r)}))});
 function kitText(k){const{notes,...o}=kitObj(k);return JSON.stringify(o).slice(0,-1)+',"notes":[\n'+notes.map(n=>JSON.stringify(n)).join(',\n')+'\n]}'}
 function sharePost(k,about){const named=k.rows.filter(r=>r.std).length;
- return (about.trim()?about.trim()+'\n\n':'')+`**Kit:** ${k.name}\n**Software / vendor:** ${k.vendor||'not given'}\n**Notes:** ${k.rows.length} (${named} named)\n\nTo use it, copy the block below, then paste it into **Import kit file** in the Drum Name Assistant.\n\n`+'```json\n'+kitText(k).replace(/`/g,'\\u0060')+'\n```\n'}
+ return (about.trim()?about.trim()+'\n\n':'')+`**Kit:** ${k.name}\n**Software / vendor:** ${k.vendor||'not given'}\n**Notes:** ${k.rows.length} (${named} named)\n\nTo use it, open the [Drum Name Assistant](${APP_URL}), go to **Shared maps** and press **Add to my kits**. Or copy the block below and paste it into **Import kit file**.\n\n`+'```json\n'+kitText(k).replace(/`/g,'\\u0060')+'\n```\n'}
 function shareLink(title,body){const u=b=>SHARE_REPO+'/discussions/new?category='+SHARE_CAT+'&title='+encodeURIComponent(title)+(b?'&body='+encodeURIComponent(b):'');const full=u(body);return full.length<=SHARE_MAX?{url:full,filled:true}:{url:u(''),filled:false}}
 function shareDlg(k){
  const sug=k.rows.filter(r=>r.sug&&r.std).length,no=k.rows.filter(r=>!r.std).length;
@@ -302,6 +307,46 @@ function shareDlg(k){
  up();$('#st').oninput=$('#sa').oninput=up;$('#cl').onclick=()=>$('#dlg').close();
  $('#sg').onclick=e=>{if(filled)return;const ta=$('#ta');ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}
   if(ok)$('#cpm').textContent='Copied. Paste it on GitHub.';else{e.preventDefault();$('#cpm').textContent='';$('#sh').innerHTML=`Your browser blocked copying. Copy the selected text yourself, then <a href="${esc($('#sg').href)}" target="_blank" rel="noopener">open GitHub</a>.`}}}
+
+// ---------- Shared maps ----------
+// Reads the public posts straight from GitHub. No login is needed; GitHub allows 60 reads an hour per internet address.
+const SHARE_API='https://api.github.com/repos/vagend/MidiDetour/discussions?per_page=100';
+const shared={state:'idle',maps:[],q:'',err:'',added:{}};
+function readPost(d){try{
+  if(!d||(d.category||{}).slug!=SHARE_CAT||!String(d.html_url).startsWith(SHARE_REPO+'/discussions/'))return null;
+  const body=String(d.body||'').replace(/\r/g,''),o=JSON.parse(fileText(body));if(o.format!='drum-names-kit')return null;
+  const rows=cleanRows(o.notes).map(r=>({...r,sug:false}));if(!rows.length)return null;
+  const at=body.indexOf('**Kit:**'),known=new Set(stdList().map(x=>x.id));
+  return{id:+d.number,url:d.html_url,by:String((d.user||{}).login||'someone'),when:new Date(d.created_at),likes:+(d.reactions||{})['+1']||0,comments:+d.comments||0,about:at>0?body.slice(0,at).trim():'',
+   name:String(o.name||d.title||'Untitled map'),vendor:String(o.vendor||''),rows,named:rows.filter(r=>r.std).length,covers:new Set(rows.map(r=>r.std).filter(x=>known.has(x))).size,
+   groups:[...new Set(S.std.filter(p=>rows.some(r=>r.std.startsWith(p.id+':'))).map(p=>p.group))]}}catch(e){return null}}
+async function loadShared(){shared.state='loading';render();
+ try{let all=[],url=SHARE_API;
+  for(let i=0;url&&i<5;i++){const res=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+   if(res.status==403||res.status==429)throw Error('GitHub limits how often the list can be loaded. Try again in an hour, or open the posts on GitHub.');
+   if(!res.ok)throw Error('GitHub could not send the list just now.');
+   all=all.concat(await res.json());const m=(res.headers.get('Link')||'').match(/<(https:\/\/api\.github\.com\/[^>]+)>; rel="next"/);url=m&&m[1]}
+  shared.maps=all.map(readPost).filter(Boolean).sort((a,b)=>b.when-a.when);shared.state='ready'}
+ catch(e){shared.state='error';shared.err=e instanceof TypeError?'This page could not reach GitHub.':e.message}
+ if(S.tab=='shared')render()}
+function mapCard(m){const un=m.rows.length-m.named,mine=shared.added[m.id]&&kit(shared.added[m.id]);
+ return `<article class="map"><div><h3>${esc(m.name)}</h3><div class="mut">${esc(m.vendor||'Vendor not given')}</div></div>
+ ${m.about?`<p class="about">${esc(m.about)}</p>`:''}
+ <div>${m.groups.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}</div>
+ <p class="mut">${m.rows.length} notes · covers ${m.covers} standard names${un?` · <span class="warn">${un} not named</span>`:''}</p>
+ <p class="mut">Shared by ${esc(m.by)} · ${m.when.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}${m.likes?` · 👍 ${m.likes}`:''}${m.comments?` · ${m.comments} ${m.comments==1?'comment':'comments'}`:''}</p>
+ <div class="row">${mine?`<button class="b" data-sel="${mine.id}" data-go="kits">Added ✓ Open it</button>`:`<button class="b p" data-act="addmap" data-m="${m.id}">Add to my kits</button>`}<a class="b" href="${esc(m.url)}" target="_blank" rel="noopener">View post</a></div></article>`}
+function mapList(){const q=shared.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const hit=shared.maps.filter(m=>{const t=(m.name+' '+m.vendor+' '+m.by+' '+m.about).toLowerCase();return q.every(w=>t.includes(w))});
+ return hit.length?hit.map(mapCard).join(''):`<p class="mut">No shared map matches that search.</p>`}
+function sharedView(){
+ const gh=`<a class="b" href="${SHARE_LIST}" target="_blank" rel="noopener">Open on GitHub</a>`;
+ const mine=kit(S.sel)||S.kits[0],give=mine?`<button class="b" data-act="share">Share ${esc(mine.name)}</button>`:'';
+ if(shared.state=='idle'||shared.state=='loading')return `<p class="mut" role="status">Loading shared maps from GitHub…</p>`;
+ if(shared.state=='error')return `<p class="note"><b>Couldn't load shared maps.</b> ${esc(shared.err)} You can still copy a map from its post and paste it into Import kit file.</p><div class="row"><button class="b p" data-act="reload">Try again</button>${gh}</div>`;
+ if(!shared.maps.length)return `<p class="note"><b>No maps shared yet.</b> Share one of yours and it will show up here for everyone.</p><div class="row">${give}<button class="b" data-act="reload">Refresh</button>${gh}</div>`;
+ return `<div class="row"><input id="mq" type="search" style="flex:1;min-width:200px;max-width:420px" value="${esc(shared.q)}" placeholder="Search by kit, vendor or person" aria-label="Search shared maps">${give}<button class="b" data-act="reload">Refresh</button>${gh}</div>
+ <p class="mut">${shared.maps.length} ${shared.maps.length==1?'map':'maps'} shared on GitHub. Check a map before relying on it.</p><div class="maps" id="maps">${mapList()}</div>`}
 
 // ---------- Dialogs ----------
 function dlg(html){$('#dlgbody').innerHTML=html;$('#dlg').showModal()}
@@ -330,7 +375,7 @@ const uniq=(base,taken)=>{let id=base,i=2;while(taken.includes(id))id=base+'-'+i
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tab],[data-sel],[data-act]');if(!t)return;
  if(t.dataset.tab){arm=null;S.tab=t.dataset.tab;save();return render()}
- if(t.dataset.sel){arm=null;S.sel=t.dataset.sel;save();return render()}
+ if(t.dataset.sel){arm=null;S.sel=t.dataset.sel;if(t.dataset.go)S.tab=t.dataset.go;save();return render()}
  const a=t.dataset.act,k=kit(S.sel),i=+t.dataset.i;
  const armable=['delkit','delpart','delart','stdreset'];
  const key=a+(t.dataset.p?'|'+t.dataset.p:t.dataset.a?'|'+t.dataset.a:'');
@@ -345,7 +390,9 @@ document.addEventListener('click',e=>{
   case 'delkit':S.kits=S.kits.filter(x=>x!=k);S.sel=(S.kits[0]||{}).id;break;
   case 'kitexp':{const open=k.rows.filter(r=>r.sug&&r.std).length,no=k.rows.filter(r=>!r.std).length;
    return showText('Kit file: '+esc(k.name),kitObj(k),`Copy this and save it as "${esc(k.name)}.drumnames.json".${open?` ${open} suggestions haven't been checked yet; they are saved as they are.`:''}${no?` ${no} notes have no standard name.`:''}`)}
-  case 'share':return shareDlg(k);
+  case 'share':return shareDlg(k||S.kits[0]);
+  case 'reload':return loadShared();
+  case 'addmap':{const m=shared.maps.find(x=>x.id==t.dataset.m);if(!m)return;const n={id:uid(),name:m.name,vendor:m.vendor,rows:m.rows.map(r=>({...r}))};S.kits.push(n);shared.added[m.id]=n.id;break}
   case 'paste':return pasteDlg(k);
   case 'addrow':k.rows.push({note:0,name:'',std:'',main:false,sug:false});break;
   case 'suggest':k.rows.forEach(r=>{if(!r.std&&r.name){const s=suggest(r.name);if(s){r.std=s;r.sug=true}}});break;
@@ -374,6 +421,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const t=e.target,k=kit(S.sel),d=t.dataset;
+ if(t.id=='mq'){shared.q=t.value;$('#maps').innerHTML=mapList();return}
  if(d.rnote!=null){const v=Math.max(0,Math.min(127,+t.value||0));k.rows[+d.rnote].note=v;const c=document.getElementById('nn'+d.rnote);if(c)c.textContent=nname(v)}
  else if(d.rname!=null)k.rows[+d.rname].name=t.value;
  else if(t.id=='kn')k.name=t.value;else if(t.id=='kv')k.vendor=t.value;
