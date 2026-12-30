@@ -46,7 +46,10 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 - A browser-based live router was dropped, because grooves play back from a DAW track.
 - Drumverter.com is a similar tool. It converts whole kits in files, with no per-part routing.
 
-- Sharing: **Share on GitHub** opens a pre-filled post in the repo's Discussions (Show and tell). The user presses Start discussion there, so the app needs no GitHub token or server. Links over 6,000 characters copy the post to paste instead. Pasting a shared post into Import kit file loads the kit.
+- Sharing must be as close to frictionless as possible; the user calls it a critical feature and sees a required GitHub account as real friction. Two ways, neither needs a server:
+  - **Copy link**: the whole map is packed into the link after `#`. No account needed to send or open it.
+  - **Share with everyone**: opens a filled-in Discussions post (Show and tell). The user presses Start discussion. GitHub requires an account to post. Browsing and adding maps needs none.
+- Maps in links and posts are packed as `DM1.` text (docs, section 8). `readText` reads packed text, plain JSON, or a whole post. Older browsers fall back to copy and paste.
 - **Shared maps** tab: reads this repo's Discussions from GitHub's public API, signed out (60 reads an hour per internet address). It lists Show and tell posts that contain a kit file. Everything in a post is untrusted: `readPost` cleans it.
 - Hosting: GitHub Pages from `main`, root folder, at https://vagend.github.io/MidiDetour/. `index.html` forwards to the app. The user has to turn Pages on in the repo settings.
 

@@ -32,7 +32,8 @@ channel listed for that kit.
 
 ## Make and share drum maps
 Open the [Drum Name Assistant](https://vagend.github.io/MidiDetour/) in a browser. There is nothing to install.
-- **Share on GitHub** (Kit files tab) opens a post in this repo's [Discussions](https://github.com/vagend/MidiDetour/discussions/categories/show-and-tell) with your map in it. You need a GitHub account.
+- **Copy link** (Kit files tab) puts your map in a link. Send it to anyone; nobody needs an account.
+- **Share with everyone** opens a filled-in post in this repo's [Discussions](https://github.com/vagend/MidiDetour/discussions/categories/show-and-tell). Posting needs a free GitHub account.
 - **Shared maps** lists what people have posted. Press **Add to my kits** to use one.
 
 ## Files

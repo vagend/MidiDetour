@@ -19,6 +19,7 @@ main{padding:16px 20px 40px;max-width:1150px}
 button,select,input,textarea{font:inherit;color:inherit}
 .b{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
 a.b{color:inherit;text-decoration:none}a.b.p{color:var(--accfg)}
+.b[data-share]{cursor:pointer}
 .b.p{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
 .b.sm{padding:2px 8px}
 .b.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
@@ -182,6 +183,7 @@ function render(){
  $('#nav').innerHTML=[['std','Standard names'],['kits','Kit files'],['merge','Merge check'],['shared','Shared maps']].map(([t,l])=>`<button class="${S.tab==t?'on':''}" data-tab="${t}">${l}</button>`).join('');
  $('#app').innerHTML=S.tab=='std'?stdView():S.tab=='merge'?mergeView():S.tab=='shared'?sharedView():kitView();
  if(S.tab=='shared'&&shared.state=='idle')loadShared();
+ prepShare();
 }
 function armBtn(key,label,armed,extra=''){return `<button class="b ${arm==key?'arm':''}" data-act="${key.split('|')[0]}" ${extra}>${arm==key?armed:label}</button>`}
 
@@ -231,7 +233,7 @@ function kitView(){
   <td><button class="b sm" data-act="delrow" data-i="${i}" aria-label="Remove row">✕</button></td></tr>`}).join('');
  const midiBar=`<div class="row"><span class="mut">Listen:</span>${midi.acc?`<select id="mout" aria-label="MIDI output">${[...midi.acc.outputs.values()].map(o=>`<option value="${esc(o.id)}" ${o.id==midi.out?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:`<button class="b" data-act="midi">Connect MIDI output</button>`}<label class="mut">Channel <select id="mch">${[...Array(16)].map((_,i)=>`<option ${i+1==midi.ch?'selected':''}>${i+1}</option>`).join('')}</select></label><label class="mut">Note names <select id="oct"><option value="C3" ${S.oct=='C3'?'selected':''}>C3 = 60</option><option value="C4" ${S.oct=='C4'?'selected':''}>C4 = 60</option></select></label>${midi.err?`<span class="bad">${esc(midi.err)}</span>`:''}</div>`;
  return `<div class="lay">${side}<div>
- <div class="row"><input id="kn" value="${esc(k.name)}" aria-label="Kit name"><input id="kv" value="${esc(k.vendor)}" placeholder="Software / vendor" aria-label="Vendor"><button class="b p" data-act="kitexp">Export kit file</button><button class="b p" data-act="share">Share on GitHub</button><button class="b" data-act="dup">Duplicate</button>${armBtn('delkit','Delete kit','Confirm delete')}</div>
+ <div class="row"><input id="kn" value="${esc(k.name)}" aria-label="Kit name"><input id="kv" value="${esc(k.vendor)}" placeholder="Software / vendor" aria-label="Vendor"><button class="b p" data-act="kitexp">Export kit file</button><a class="b p" data-share target="_blank" rel="noopener" role="button" tabindex="0" title="Posts to the public list. Needs a free GitHub account.">Share with everyone</a><button class="b" data-act="copylink" title="Anyone with the link can add this map. No account needed.">Copy link</button><button class="b" data-act="dup">Duplicate</button>${armBtn('delkit','Delete kit','Confirm delete')}</div>
  <div class="row"><button class="b p" data-act="paste">Paste note list</button><button class="b" data-act="addrow">Add note</button><button class="b" data-act="suggest">Suggest names</button>${sug?`<button class="b" data-act="okall">Accept all ${sug} suggestions</button>`:''}<button class="b" data-act="sort">Sort by note</button></div>
  ${midiBar}
  <p>${k.rows.length} notes · <span class="ok">${named} named</span> · ${sug?`<span class="warn">${sug} suggested, not yet checked</span> · `:''}${unnamed?`<span class="bad">${unnamed} not named</span> · `:''}${dups?`<span class="bad">${dups} note numbers listed twice</span> · `:''}covers ${covered} of ${known.size} standard names</p>
@@ -292,6 +294,43 @@ function kitText(k){const{notes,...o}=kitObj(k);return JSON.stringify(o).slice(0
 function sharePost(k,about){const named=k.rows.filter(r=>r.std).length;
  return (about.trim()?about.trim()+'\n\n':'')+`**Kit:** ${k.name}\n**Software / vendor:** ${k.vendor||'not given'}\n**Notes:** ${k.rows.length} (${named} named)\n\nTo use it, open the [Drum Name Assistant](${APP_URL}), go to **Shared maps** and press **Add to my kits**. Or copy the block below and paste it into **Import kit file**.\n\n`+'```json\n'+kitText(k).replace(/`/g,'\\u0060')+'\n```\n'}
 function shareLink(title,body){const u=b=>SHARE_REPO+'/discussions/new?category='+SHARE_CAT+'&title='+encodeURIComponent(title)+(b?'&body='+encodeURIComponent(b):'');const full=u(body);return full.length<=SHARE_MAX?{url:full,filled:true}:{url:u(''),filled:false}}
+// A map is packed small enough to travel inside the link, so a post arrives on GitHub already filled in.
+// Packed form: "DM1." then base64url of raw-deflated {n:name,d:vendor,r:[[note,name,std,main],...]}.
+const PACK_MAX=7000,UNPACK_MAX=1e6;
+async function packKit(k){const o=kitObj(k),s=JSON.stringify({n:o.name,d:o.vendor,r:o.notes.map(r=>[r.note,r.name,r.std,r.main?1:0])});
+ const b=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+ return'DM1.'+btoa(Array.from(b,c=>String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function unpackKit(t){const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const rd=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),dec=new TextDecoder();let s='',n=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;if(n>UNPACK_MAX){rd.cancel();throw Error('too big')}s+=dec.decode(value,{stream:true})}
+ const o=JSON.parse(s+dec.decode());return{format:'drum-names-kit',version:1,name:o.n,vendor:o.d,notes:arr(o.r).filter(Array.isArray).map(r=>({note:r[0],name:r[1],std:r[2],main:!!r[3]}))}}
+// Reads any file this tool knows, packed or not, alone or inside a post.
+async function readText(t){const m=String(t).match(/(?:^|[`\s])DM1\.([\w-]+)/);return m?unpackKit(m[1]):JSON.parse(fileText(t))}
+async function packedPost(k,packed){const named=k.rows.filter(r=>r.std).length,sug=k.rows.filter(r=>r.std&&r.sug).length;
+ const groups=[...new Set(S.std.filter(p=>k.rows.some(r=>r.std.startsWith(p.id+':'))).map(p=>p.group))];
+ return `<!-- Optional: say anything people should know about this map here. -->\n\n**Kit:** ${k.name}\n**Software / vendor:** ${k.vendor||'not given'}\n**Notes:** ${k.rows.length} (${named} named${sug?`, ${sug} of those are suggestions not yet checked`:''})\n**Drums:** ${groups.join(', ')||'none named'}\n\nTo use this map, open the [Drum Name Assistant](${APP_URL}), go to **Shared maps** and press **Add to my kits**.\n\n<details><summary>Map data (please leave as it is)</summary>\n\n\`\`\`\n${packed}\n\`\`\`\n\n</details>\n`}
+let shareRun=0,shareSent=null,mapLink='';
+const shareKit=()=>kit(S.sel)||S.kits[0];
+async function prepShare(){const run=++shareRun,k=shareKit();let url='',ln='';
+ if(k&&k.rows.length)try{const packed=await packKit(k);ln=APP_URL+'#'+packed;url=SHARE_REPO+'/discussions/new?category='+SHARE_CAT+'&title='+encodeURIComponent('Drum map: '+k.name)+'&body='+encodeURIComponent(await packedPost(k,packed));if(url.length>PACK_MAX)url=''}catch(e){url=''}
+ if(run!=shareRun)return;mapLink=ln;document.querySelectorAll('[data-share]').forEach(a=>url?a.href=url:a.removeAttribute('href'))}
+// A link holds the whole map after the #, which browsers never send to a server. No account or post is involved.
+async function sendLink(){const k=shareKit();if(!k||!k.rows.length)return shareDlg(k||{name:'this kit',rows:[]});
+ if(!mapLink)return showText('Share '+esc(k.name),kitText(k),'This browser can\'t make a link. Copy this instead; others paste it into Import kit file.');
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Drum map: '+k.name,url:mapLink});return}catch(e){if(e.name=='AbortError')return}}
+ try{await navigator.clipboard.writeText(mapLink);dlg(`<h3>Link copied</h3><p>Paste it anywhere. Whoever opens it can add <b>${esc(k.name)}</b> to their kits. They don't need an account.</p><p class="mut">The link holds the map as it is now. If you change the map, copy a new link.</p><button class="b p" id="cl">Done</button>`);$('#cl').onclick=()=>$('#dlg').close()}
+ catch(e){showText('Share '+esc(k.name),mapLink,'Copy this link and send it to anyone. They don\'t need an account.')}}
+async function openLink(){if(!location.hash.startsWith('#DM1.'))return;const t=location.hash.slice(1);history.replaceState(null,'',location.pathname+location.search);
+ let o,rows;try{o=await readText(t);rows=cleanRows(o.notes).map(r=>({...r,sug:false}));if(!rows.length)throw 0}catch(e){dlg(`<h3>This map link doesn't work</h3><p>Part of it may be missing. Ask for the link again and open all of it.</p><button class="b p" id="cl">Close</button>`);$('#cl').onclick=()=>$('#dlg').close();return}
+ const name=String(o.name||'Shared map'),un=rows.filter(r=>!r.std).length;
+ dlg(`<h3>Add ${esc(name)} to your kits?</h3><p>${o.vendor?esc(o.vendor)+' · ':''}${rows.length} notes${un?` · <span class="warn">${un} not named</span>`:''}</p><p class="mut">Someone shared this map with you. Your own kits stay as they are.</p><div class="row"><button class="b p" id="ad">Add to my kits</button><button class="b" id="cl">Not now</button></div>`);
+ $('#cl').onclick=()=>$('#dlg').close();$('#ad').onclick=()=>{const n={id:uid(),name,vendor:String(o.vendor||''),rows};S.kits.push(n);S.sel=n.id;S.tab='kits';save();$('#dlg').close();render()}}
+addEventListener('hashchange',openLink);
+// Coming back from GitHub: look for the new post and say so.
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||!shareSent||shared.state=='loading')return;const s=shareSent;
+ await loadShared();const m=shared.maps.find(x=>x.name==s.name&&x.when>=s.at);if(m){shareSent=null;shared.added[m.id]=s.kit;shared.posted=m.name;S.tab='shared';render()}});
+
+// Fallback for browsers that can't pack, or a map too long for a link.
 function shareDlg(k){
  const sug=k.rows.filter(r=>r.sug&&r.std).length,no=k.rows.filter(r=>!r.std).length;
  if(!k.rows.length)return dlg(`<h3>Nothing to share yet</h3><p>Add some notes to ${esc(k.name)} first.</p><button class="b" onclick="this.closest('dialog').close()">Close</button>`);
@@ -312,21 +351,21 @@ function shareDlg(k){
 // Reads the public posts straight from GitHub. No login is needed; GitHub allows 60 reads an hour per internet address.
 const SHARE_API='https://api.github.com/repos/vagend/MidiDetour/discussions?per_page=100';
 const shared={state:'idle',maps:[],q:'',err:'',added:{}};
-function readPost(d){try{
+async function readPost(d){try{
   if(!d||(d.category||{}).slug!=SHARE_CAT||!String(d.html_url).startsWith(SHARE_REPO+'/discussions/'))return null;
-  const body=String(d.body||'').replace(/\r/g,''),o=JSON.parse(fileText(body));if(o.format!='drum-names-kit')return null;
+  const body=String(d.body||'').replace(/\r/g,''),o=await readText(body);if(o.format!='drum-names-kit')return null;
   const rows=cleanRows(o.notes).map(r=>({...r,sug:false}));if(!rows.length)return null;
   const at=body.indexOf('**Kit:**'),known=new Set(stdList().map(x=>x.id));
-  return{id:+d.number,url:d.html_url,by:String((d.user||{}).login||'someone'),when:new Date(d.created_at),likes:+(d.reactions||{})['+1']||0,comments:+d.comments||0,about:at>0?body.slice(0,at).trim():'',
+  return{id:+d.number,url:d.html_url,by:String((d.user||{}).login||'someone'),when:new Date(d.created_at),likes:+(d.reactions||{})['+1']||0,comments:+d.comments||0,about:at>0?body.slice(0,at).replace(/<!--[\s\S]*?-->/g,'').trim():'',
    name:String(o.name||d.title||'Untitled map'),vendor:String(o.vendor||''),rows,named:rows.filter(r=>r.std).length,covers:new Set(rows.map(r=>r.std).filter(x=>known.has(x))).size,
    groups:[...new Set(S.std.filter(p=>rows.some(r=>r.std.startsWith(p.id+':'))).map(p=>p.group))]}}catch(e){return null}}
 async function loadShared(){shared.state='loading';render();
  try{let all=[],url=SHARE_API;
-  for(let i=0;url&&i<5;i++){const res=await fetch(url,{headers:{Accept:'application/vnd.github+json'}});
+  for(let i=0;url&&i<5;i++){const res=await fetch(url,{cache:'no-cache',headers:{Accept:'application/vnd.github+json'}});
    if(res.status==403||res.status==429)throw Error('GitHub limits how often the list can be loaded. Try again in an hour, or open the posts on GitHub.');
    if(!res.ok)throw Error('GitHub could not send the list just now.');
    all=all.concat(await res.json());const m=(res.headers.get('Link')||'').match(/<(https:\/\/api\.github\.com\/[^>]+)>; rel="next"/);url=m&&m[1]}
-  shared.maps=all.map(readPost).filter(Boolean).sort((a,b)=>b.when-a.when);shared.state='ready'}
+  shared.maps=(await Promise.all(all.map(readPost))).filter(Boolean).sort((a,b)=>b.when-a.when);shared.state='ready'}
  catch(e){shared.state='error';shared.err=e instanceof TypeError?'This page could not reach GitHub.':e.message}
  if(S.tab=='shared')render()}
 function mapCard(m){const un=m.rows.length-m.named,mine=shared.added[m.id]&&kit(shared.added[m.id]);
@@ -341,11 +380,12 @@ function mapList(){const q=shared.q.trim().toLowerCase().split(/\s+/).filter(Boo
  return hit.length?hit.map(mapCard).join(''):`<p class="mut">No shared map matches that search.</p>`}
 function sharedView(){
  const gh=`<a class="b" href="${SHARE_LIST}" target="_blank" rel="noopener">Open on GitHub</a>`;
- const mine=kit(S.sel)||S.kits[0],give=mine?`<button class="b" data-act="share">Share ${esc(mine.name)}</button>`:'';
+ const mine=kit(S.sel)||S.kits[0],give=mine?`<a class="b p" data-share target="_blank" rel="noopener" role="button" tabindex="0" title="Posts to the public list. Needs a free GitHub account.">Share ${esc(mine.name)}</a><button class="b" data-act="copylink" title="Anyone with the link can add this map. No account needed.">Copy link</button>`:'';
  if(shared.state=='idle'||shared.state=='loading')return `<p class="mut" role="status">Loading shared maps from GitHub…</p>`;
  if(shared.state=='error')return `<p class="note"><b>Couldn't load shared maps.</b> ${esc(shared.err)} You can still copy a map from its post and paste it into Import kit file.</p><div class="row"><button class="b p" data-act="reload">Try again</button>${gh}</div>`;
  if(!shared.maps.length)return `<p class="note"><b>No maps shared yet.</b> Share one of yours and it will show up here for everyone.</p><div class="row">${give}<button class="b" data-act="reload">Refresh</button>${gh}</div>`;
- return `<div class="row"><input id="mq" type="search" style="flex:1;min-width:200px;max-width:420px" value="${esc(shared.q)}" placeholder="Search by kit, vendor or person" aria-label="Search shared maps">${give}<button class="b" data-act="reload">Refresh</button>${gh}</div>
+ const ok=shared.posted?`<p class="note" role="status"><b>${esc(shared.posted)} is posted.</b> Everyone can add it from this list now.</p>`:'';
+ return ok+`<div class="row"><input id="mq" type="search" style="flex:1;min-width:200px;max-width:420px" value="${esc(shared.q)}" placeholder="Search by kit, vendor or person" aria-label="Search shared maps">${give}<button class="b" data-act="reload">Refresh</button>${gh}</div>
  <p class="mut">${shared.maps.length} ${shared.maps.length==1?'map':'maps'} shared on GitHub. Check a map before relying on it.</p><div class="maps" id="maps">${mapList()}</div>`}
 
 // ---------- Dialogs ----------
@@ -354,7 +394,7 @@ function showText(title,obj,hint){dlg(`<h3>${title}</h3><p class="mut">${hint}</
  $('#cp').onclick=async()=>{const ta=$('#ta');ta.select();try{await navigator.clipboard.writeText(ta.value);$('#cpm').textContent='Copied'}catch(e){try{document.execCommand('copy');$('#cpm').textContent='Copied'}catch(x){$('#cpm').textContent='Select the text and copy it'}}};$('#cl').onclick=()=>$('#dlg').close()}
 function openFile(){
  dlg(`<h3>Open file</h3><p class="mut">Opens a kit file, a standard file or a project file from this tool, or a kit file from Drum Map Studio. A standard or project file replaces what you have now, so save your project first if you want to keep it.</p><input type="file" id="fi" accept=".json,application/json"><p class="mut">or paste the file contents, or a shared map from GitHub:</p><textarea id="ta"></textarea><div class="row"><button class="b p" id="go">Open</button><button class="b" id="cl">Close</button></div><p id="er" class="bad"></p>`);
- const go=txt=>{try{const o=JSON.parse(fileText(txt));
+ const go=async txt=>{try{const o=await readText(txt);
   if(o.format=='drum-names-kit'){S.kits.push({id:uid(),name:o.name||'Imported kit',vendor:o.vendor||'',rows:cleanRows(o.notes).map(r=>({...r,sug:false}))});S.sel=S.kits.at(-1).id;S.tab='kits'}
   else if(o.format=='drumap-kit'){S.kits.push({id:uid(),name:o.name||'Imported kit',vendor:o.vendor||'',rows:convertOld(o.notes||{})});S.sel=S.kits.at(-1).id;S.tab='kits'}
   else if(o.format=='drum-names-standard'&&cleanStd(o.parts).length){S.std=cleanStd(o.parts);S.tab='std'}
@@ -372,7 +412,13 @@ function pasteDlg(k){
 // ---------- Events ----------
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'item';
 const uniq=(base,taken)=>{let id=base,i=2;while(taken.includes(id))id=base+'-'+i++;return id};
+// Clicking a button right after editing a field redraws the page mid-click and loses the click, so wait for it to finish.
+let ptrDown=false,renderDue=false;
+addEventListener('pointerdown',()=>{ptrDown=true},true);
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>{ptrDown=false;if(renderDue){renderDue=false;setTimeout(render,50)}},true);
 document.addEventListener('click',e=>{
+ const sh=e.target.closest('[data-share]');
+ if(sh){const k=shareKit();if(!k||!sh.href){e.preventDefault();return k&&shareDlg(k)}shareSent={name:k.name,kit:k.id,at:new Date(Date.now()-60000)};shared.posted='';return}
  const t=e.target.closest('[data-tab],[data-sel],[data-act]');if(!t)return;
  if(t.dataset.tab){arm=null;S.tab=t.dataset.tab;save();return render()}
  if(t.dataset.sel){arm=null;S.sel=t.dataset.sel;if(t.dataset.go)S.tab=t.dataset.go;save();return render()}
@@ -390,7 +436,7 @@ document.addEventListener('click',e=>{
   case 'delkit':S.kits=S.kits.filter(x=>x!=k);S.sel=(S.kits[0]||{}).id;break;
   case 'kitexp':{const open=k.rows.filter(r=>r.sug&&r.std).length,no=k.rows.filter(r=>!r.std).length;
    return showText('Kit file: '+esc(k.name),kitObj(k),`Copy this and save it as "${esc(k.name)}.drumnames.json".${open?` ${open} suggestions haven't been checked yet; they are saved as they are.`:''}${no?` ${no} notes have no standard name.`:''}`)}
-  case 'share':return shareDlg(k||S.kits[0]);
+  case 'copylink':return sendLink();
   case 'reload':return loadShared();
   case 'addmap':{const m=shared.maps.find(x=>x.id==t.dataset.m);if(!m)return;const n={id:uid(),name:m.name,vendor:m.vendor,rows:m.rows.map(r=>({...r}))};S.kits.push(n);shared.added[m.id]=n.id;break}
   case 'paste':return pasteDlg(k);
@@ -428,7 +474,7 @@ document.addEventListener('input',e=>{
  else if(d.pname)partById(d.pname).name=t.value;
  else if(d.aname){const[pi,ai]=d.aname.split(':');partById(pi).arts.find(x=>x.id==ai).name=t.value}
  else return;
- save()});
+ save();prepShare()});
 document.addEventListener('change',e=>{
  const t=e.target,k=kit(S.sel),d=t.dataset,list=v=>v.split(/[ ,]+/).map(x=>x.trim()).filter(Boolean);
  if(d.rstd!=null){const r=k.rows[+d.rstd];r.std=t.value;r.sug=false}
@@ -444,6 +490,6 @@ document.addEventListener('change',e=>{
  else if(t.id=='oct')S.oct=t.value;
  else if(t.id=='kn'||t.id=='kv'){}
  else return;
- save();render()});
-render();
+ save();if(ptrDown)renderDue=true;else render()});
+render();openLink();
 </script></body></html>

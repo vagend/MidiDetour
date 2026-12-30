@@ -104,6 +104,14 @@ When the target kit has several notes for the resolved ID, play its **main** not
 - Note-offs always follow their note-on's mapping. Polyphonic aftertouch is translated like notes. Controllers and pitch bend are copied to every kit channel in use.
 - The matching logic (Source/DrumCore.h) is plain C++ and was checked against the app: 117 of 117 EZdrummer 3 → GGD notes give the same result, including overrides.
 
+## 8. Packed kit (links and shared posts)
+
+`DM1.` followed by base64url (no padding) of raw-deflated UTF-8 JSON: `{"n": name, "d": vendor, "r": [[note, name, std, main], ...]}`, with `main` as 1 or 0. It holds the same data as a kit file (section 3).
+
+- Link: `https://vagend.github.io/MidiDetour/#DM1.…`
+- Post: inside a code block in a Show and tell discussion. Text before `**Kit:**` is the sharer's note.
+- Readers must cap the unpacked size (the app stops at 1 MB) and check every ID, because the text can come from anyone.
+
 ## Open items
 
 - The plugin has not been compiled or run in Reaper (M5 MacBook Pro).
