@@ -63,13 +63,13 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 - First full Mac build: 2026-12-29, against a local copy of JUCE 9.0.5. It installed to the VST3 folder. Not yet run in Reaper.
 - `CMakeLists.txt` was moved from JUCE 8.0.13 to 9.0.5 on 2026-12-29, so both build routes use the same version. A clean build with the downloaded copy also worked.
 
-- Shared maps service: written and checked on 2026-12-30 in a browser with SQLite standing in for D1. Not yet run on Cloudflare. `MAPS_API` in the app is empty until it is online.
+- Shared maps service: written and checked on 2026-12-30 in a browser with SQLite standing in for D1. Put on Cloudflare the same day at https://midi-detour-maps.mididetour.workers.dev, which redeploys by itself on each push to `main`.
 
 ## Next steps
 
 The user wants the map editor going well before any plugin work.
 
-0. Put the shared list online: the Worker (deploy from GitHub with root directory `server`, name `midi-detour-maps`), set `ADMIN_KEY` (16 characters or more), put the Worker's address in `MAPS_API`, and test a real post.
+0. Set the `ADMIN_KEY` secret on Cloudflare (16 characters or more), so the owner can remove bad maps, and check that it survives a redeploy.
 1. Try it in Reaper: groove on a track, Midi Detour first in the FX chain, one kit, then cymbals split to GGD.
 2. Confirm EZdrummer grooves can be dragged to a DAW track as MIDI. The workflow depends on it.
 3. Split the grouped EZdrummer 3 notes (snare edge, ruff and flam sit under `snare:center`) using the EZdrummer 3 MIDI chart PDF. The PDF is not in this folder; ask the user for it.

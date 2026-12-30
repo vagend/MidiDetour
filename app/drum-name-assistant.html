@@ -287,7 +287,7 @@ const fileText=t=>{const m=String(t).match(/```(?:json)?\s*\n([\s\S]*?)\n\s*```/
 // ---------- Sharing ----------
 const APP_URL='https://vagend.github.io/MidiDetour/';
 // Address of the shared maps service (server/worker.js), without a slash at the end. Empty until it is online.
-const MAPS_API='';
+const MAPS_API='https://midi-detour-maps.mididetour.workers.dev';
 const kitObj=k=>({format:'drum-names-kit',version:1,name:k.name,vendor:k.vendor,notes:k.rows.map(r=>({note:r.note,name:r.name,std:r.std,main:!!(r.std&&mainRow(k,r.std)===r),...(r.std&&r.sug?{sug:true}:{})}))});
 function kitText(k){const{notes,...o}=kitObj(k);return JSON.stringify(o).slice(0,-1)+',"notes":[\n'+notes.map(n=>JSON.stringify(n)).join(',\n')+'\n]}'}
 // A map is packed small enough to travel inside a link.
