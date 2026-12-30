@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Shared maps checks</title>
+<h1 id="sum">Running…</h1><pre id="out"></pre><script src="/local.js"></script>
+<script type="module">
+import worker, { checkMap } from '/worker.js';
+const lines = []; let bad = 0;
+const ok = (name, pass, got) => { if (!pass) bad++; lines.push((pass ? 'ok    ' : 'FAIL  ') + name + (pass ? '' : '  got ' + JSON.stringify(got))); };
+const ADMIN = 'an-owner-key-for-tests', fresh = () => ({ DB: localDB('t' + Math.random()), ADMIN_KEY: ADMIN });
+const b64 = b => btoa(Array.from(b, c => String.fromCharCode(c)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const pack = async o => 'DM1.' + b64(new Uint8Array(await new Response(new Blob([typeof o == 'string' ? o : JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()));
+const unpack = async p => JSON.parse(await new Response(new Blob([Uint8Array.from(atob(p.slice(4).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+const good = (n = 'Kit', extra = {}) => ({ n, d: 'Maker', r: [[36, 'Kick', 'kick:hit', 1], [38, 'Snare', 'snare:center', 1, 1], [60, 'Odd', '', 0]], ...extra });
+const call = async (env, method, path, body, { ip = '192.0.2.9', key } = {}) => {
+  const headers = { 'CF-Connecting-IP': ip }; if (key) headers.Authorization = 'Bearer ' + key;
+  const res = await worker.fetch(new Request('https://x.test' + path, { method, headers, body: body === undefined ? undefined : typeof body == 'string' ? body : JSON.stringify(body) }), env);
+  return { status: res.status, cors: res.headers.get('Access-Control-Allow-Origin'), body: res.status == 204 ? null : await res.json() };
+};
+const post = async (env, o, more = {}, opt) => call(env, 'POST', '/maps', { map: await pack(o), ...more }, opt);
+
+const groups = {
+  async basics() {
+    const e = fresh(); let r = await call(e, 'GET', '/maps');
+    ok('empty list', r.status == 200 && r.body.maps.length == 0 && r.body.next === null && r.cors == '*', r);
+    r = await post(e, good(), { by: ' Pat ', about: 'Line one\nline two' }); const { id, key } = r.body;
+    ok('post without an account', r.status == 201 && id > 0 && key.length >= 32, r);
+    r = await call(e, 'GET', '/maps'); const m = r.body.maps[0];
+    ok('listed with details', m.by == 'Pat' && m.about == 'Line one line two' && Math.abs(m.at - Date.now()) < 60000, m);
+    ok('no private fields in list', Object.keys(m).sort().join() == 'about,at,by,id,map', Object.keys(m));
+    ok('map comes back the same, guesses still marked', JSON.stringify(await unpack(m.map)) == JSON.stringify(good()), await unpack(m.map));
+    r = await post(e, good()); ok('same map twice is listed once', r.status == 200 && r.body.already && r.body.id == id && !r.body.key, r);
+    r = await call(e, 'DELETE', '/maps/' + id); ok('no key cannot remove', r.status == 403, r);
+    r = await call(e, 'DELETE', '/maps/' + id, undefined, { key: 'wrong' }); ok('wrong key cannot remove', r.status == 403, r);
+    r = await call(e, 'DELETE', '/maps/' + id, undefined, { key }); ok('sharer can remove', r.status == 200, r);
+    r = await call(e, 'GET', '/maps'); ok('removed from list', r.body.maps.length == 0, r);
+    r = await post(e, good()); ok('sharer can post it again', r.status == 201, r);
+    r = await call(e, 'DELETE', '/maps/' + r.body.id, undefined, { key: ADMIN }); ok('owner can remove', r.status == 200, r);
+    r = await post(e, good()); ok('owner removal blocks a repost', r.status == 410, r);
+    r = await call(e, 'OPTIONS', '/maps'); ok('browser permission check', r.status == 204 && r.cors == '*', r);
+    r = await call(e, 'GET', '/other'); ok('unknown address', r.status == 404, r);
+  },
+  async owner() {
+    for (const k of [undefined, '', 'short']) { const e = { DB: localDB('o' + Math.random()), ADMIN_KEY: k }; const p = await post(e, good());
+      for (const key of ['undefined', 'short']) { const r = await call(e, 'DELETE', '/maps/' + p.body.id, undefined, { key }); ok(`owner key ${JSON.stringify(k)} unusable with "${key}"`, r.status == 403, r); } }
+  },
+  async refusals() {
+    const e = fresh(), t = async (name, body, status = 400) => { const r = await call(e, 'POST', '/maps', body); ok('refused: ' + name, r.status == status && !!r.body.error, r); };
+    await t('empty', ''); await t('not JSON', 'hello'); await t('null', 'null'); await t('no map', {}); await t('plain text map', { map: 'buy my stuff' });
+    await t('damaged map', { map: 'DM1.brokenxyz' }); await t('cut-off map', { map: (await pack(good())).slice(0, -12) });
+    await t('no name', { map: await pack(good(' ')) }); await t('no notes', { map: await pack(good('K', { r: [] })) });
+    await t('no named notes', { map: await pack(good('K', { r: [[1, 'a', '', 0]] })) });
+    for (const n of [128, -1, 1.5, '36', null]) await t('note ' + JSON.stringify(n), { map: await pack(good('K', { r: [[n, 'a', 'kick:hit', 1]] })) });
+    await t('HTML in a standard name', { map: await pack(good('K', { r: [[1, 'a', 'kick:hit"><img src=x>', 1]] })) });
+    await t('too many notes', { map: await pack(good('K', { r: Array(513).fill([1, 'a', 'kick:hit', 1]) })) });
+    await t('unpacks huge', { map: await pack('"' + 'a'.repeat(5e6) + '"') }, 413); await t('huge request', { map: 'DM1.' + 'a'.repeat(50000) }, 413);
+    const r = await call(e, 'GET', '/maps'); ok('nothing refused was saved', r.body.maps.length == 0, r);
+  },
+  async cleaning() {
+    const o = await unpack((await checkMap(await pack({ ...good('A\u202e' + 'x'.repeat(200)), junk: 1 }))).packed);
+    ok('long and odd text trimmed, extras dropped', o.n.length == 80 && !o.n.includes('\u202e') && !('junk' in o), o);
+  },
+  async limits() {
+    const e = fresh(), rs = []; for (let i = 0; i < 21; i++) rs.push((await post(e, good('Kit ' + i))).status);
+    ok('20 a day, then stopped', rs.slice(0, 20).every(s => s == 201) && rs[20] == 429, rs);
+    let r = await post(e, good('Other'), {}, { ip: '192.0.2.10' }); ok('someone else can still post', r.status == 201, r);
+    const six = []; for (let i = 0; i < 21; i++) six.push((await post(e, good('Six ' + i), {}, { ip: i % 2 ? '2001:db8::' + i : '2001:db8:0:0:1:2:3:' + i })).status);
+    ok('one IPv6 home counts as one', six[20] == 429, six);
+    r = await post(e, good('Six next'), {}, { ip: '2001:db8:0:1::1' }); ok('next IPv6 home can post', r.status == 201, r);
+    const rows = (await e.DB.prepare('SELECT who FROM posts').all()).results; ok('no address stored', !JSON.stringify(rows).match(/192\.0|2001/), rows);
+    await e.DB.prepare("UPDATE posts SET n = 2000 WHERE who = 'all'").run();
+    r = await post(e, good('Late'), {}, { ip: '192.0.2.77' }); ok('daily total stops', r.status == 429, r);
+  },
+  async pagesAndSearch() {
+    const e = fresh(); await Promise.all([...Array(60)].map(async (_, i) => post(e, good(i == 7 ? 'Metal 100% kit' : 'Kit ' + i), { by: i == 9 ? 'Pat' : '' }, { ip: '198.51.100.' + i })));
+    let r = await call(e, 'GET', '/maps'); const a = r.body, b = (await call(e, 'GET', '/maps?before=' + a.next)).body, ids = [...a.maps, ...b.maps].map(m => m.id);
+    ok('two pages, nothing missed or repeated', a.maps.length == 50 && b.maps.length == 10 && b.next === null && new Set(ids).size == 60 && ids.every((x, i) => !i || x < ids[i - 1]), ids);
+    const n = async q => (await call(e, 'GET', '/maps?q=' + encodeURIComponent(q))).body.maps.length;
+    ok('search', await n('METAL kit') == 1 && await n('pat') == 1 && await n('nothing') == 0, 0);
+    ok('% and _ and quotes are plain text', await n('100%') == 1 && await n('%') == 1 && await n('_') == 0 && await n("' OR 1=1 --") == 0, 0);
+    const both = await Promise.all([post(e, good('Twin')), post(e, good('Twin'))]); ok('same map at the same moment', both.every(x => x.status < 300) && both[0].body.id == both[1].body.id, both);
+  },
+};
+await Promise.all(Object.entries(groups).map(async ([n, f]) => { try { await f(); } catch (e) { ok(n + ' finished', false, String(e.stack || e)); } }));
+document.querySelector('#out').textContent = lines.join('\n');
+document.querySelector('#sum').textContent = document.title = bad ? bad + ' FAILED' : 'All ' + lines.length + ' checks passed';
+</script></html>

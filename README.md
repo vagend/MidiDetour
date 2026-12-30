@@ -33,10 +33,11 @@ channel listed for that kit.
 ## Make and share drum maps
 Open the [Drum Name Assistant](https://vagend.github.io/MidiDetour/) in a browser. There is nothing to install.
 - **Copy link** (Kit files tab) puts your map in a link. Send it to anyone; nobody needs an account.
-- **Share with everyone** opens a filled-in post in this repo's [Discussions](https://github.com/vagend/MidiDetour/discussions/categories/show-and-tell). Posting needs a free GitHub account.
-- **Shared maps** lists what people have posted. Press **Add to my kits** to use one.
+- **Share with everyone** puts your map on the public list. Nobody needs an account. You can remove it later from the same browser.
+- **Shared maps** lists what people have shared. Press **Add to my kits** to use one.
 
 ## Files
 - app/: the Drum Name Assistant. kits/: its built-in presets. docs/: the naming scheme and file formats.
 - Source/DrumCore.h: the matching logic (plain C++, no JUCE). test/ checks it against the app.
 - Source/PluginProcessor.*, Source/PluginEditor.*: the JUCE plugin.
+- server/: the shared maps service. It checks each map and keeps a daily count per scrambled address to limit spam, never the address itself.

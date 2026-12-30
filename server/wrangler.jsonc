@@ -1,0 +1,7 @@
+{
+  // Cloudflare settings for the shared maps service. ADMIN_KEY is a secret set on Cloudflare, never here.
+  "name": "midi-detour-maps",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "midi-detour-maps" }]
+}

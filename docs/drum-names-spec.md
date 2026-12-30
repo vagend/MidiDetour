@@ -69,6 +69,7 @@ When the target kit has several notes for the resolved ID, play its **main** not
 - `note`: MIDI note number, 0–127.
 - `name`: the plugin's own name for the note.
 - `std`: the standard ID, or `""` if not yet named. Notes without a name are dropped when routing.
+- `sug` (optional): `true` if the standard name is a suggestion nobody has checked yet. Left out otherwise.
 - `main`: exactly one note per `std` is main, and that is the note other kits trigger. All notes with the same `std` are accepted as input.
 
 ## 4. Standard file
@@ -106,15 +107,15 @@ When the target kit has several notes for the resolved ID, play its **main** not
 
 ## 8. Packed kit (links and shared posts)
 
-`DM1.` followed by base64url (no padding) of raw-deflated UTF-8 JSON: `{"n": name, "d": vendor, "r": [[note, name, std, main], ...]}`, with `main` as 1 or 0. It holds the same data as a kit file (section 3).
+`DM1.` followed by base64url (no padding) of raw-deflated UTF-8 JSON: `{"n": name, "d": vendor, "r": [[note, name, std, main, sug], ...]}`, with `main` as 1 or 0. `sug` is 1 for an unchecked suggestion and left out otherwise. It holds the same data as a kit file (section 3).
 
 - Link: `https://vagend.github.io/MidiDetour/#DM1.…`
-- Post: inside a code block in a Show and tell discussion. Text before `**Kit:**` is the sharer's note.
-- Readers must cap the unpacked size (the app stops at 1 MB) and check every ID, because the text can come from anyone.
+- Shared list: the `map` field in the service's requests and replies (server/worker.js).
+- Readers must cap the unpacked size (the app stops at 1 MB, the service at 200 KB) and check every ID, because the text can come from anyone.
 
 ## Open items
 
-- The plugin has not been compiled or run in Reaper (M5 MacBook Pro).
+- The plugin builds and installs on an M5 MacBook Pro but has not been run in Reaper.
 - The EZdrummer 3 preset groups extra notes under one name (for example, snare edge, ruff and flam all sit under `snare:center`). These need splitting from the EZdrummer 3 MIDI chart.
 - The ▶ Listen button in the app (sends MIDI out to audition notes) is untested.
 - The app has no per-group routing view yet. Routing to several kits is set in the plugin only.
