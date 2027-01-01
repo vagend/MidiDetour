@@ -3,11 +3,12 @@
 
 Run: python3 server/test/dev.py [port]
   /           the editor, connected to a practice list
-  /test.html  the automatic checks
+  /test.html  the automatic checks of the service
+  /lists.html the automatic checks of reading note lists and PDFs
 
 The browser runs the real worker.js; this script gives it an in-memory SQLite database in place of D1.
 """
-import json, pathlib, sqlite3, sys, threading
+import json, pathlib, re, sqlite3, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -17,6 +18,7 @@ FILES = {
     '/worker.js': (HERE.parent / 'worker.js', 'text/javascript'),
     '/local.js': (HERE / 'local.js', 'text/javascript'),
     '/test.html': (HERE / 'test.html', 'text/html'),
+    '/lists.html': (HERE / 'lists.html', 'text/html'),
 }
 lock, dbs = threading.Lock(), {}
 
@@ -55,6 +57,9 @@ class Handler(BaseHTTPRequestHandler):
             tail = tail.split(';', 1)[1]
             page = head + "const MAPS_API='https://maps.test';" + tail
             return self.reply(page.replace('<script>', '<script src="/local.js"></script><script>', 1), 'text/html')
+        m = re.fullmatch(r'/(pdfjs|tesseract)/([\w.-]+)', path)
+        if m and (ROOT / 'app' / m[1] / m[2]).is_file():
+            return self.reply((ROOT / 'app' / m[1] / m[2]).read_bytes(), 'application/gzip' if path.endswith('.gz') else 'text/javascript')
         if path in FILES:
             f, kind = FILES[path]
             return self.reply(f.read_bytes(), kind)

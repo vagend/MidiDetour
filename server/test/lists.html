@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Checking…</title><style>body{font:15px system-ui;margin:20px}.bad{color:#b00;white-space:pre-wrap}</style></head>
+<body><h1 id="sum">Checking…</h1><div id="out"></div><iframe id="app" src="/" hidden></iframe><script>
+const lines=[];let bad=0;
+const same=(name,got,want)=>{got=JSON.stringify(got);want=JSON.stringify(want);const ok=got==want;if(!ok)bad++;lines.push(1);
+  const p=document.createElement('p');p.className=ok?'':'bad';p.textContent=(ok?'✓ ':'✗ ')+name+(ok?'':'\n got  '+got+'\n want '+want);document.querySelector('#out').append(p)};
+// A small PDF made here, with text at given places. turn: the page is stored sideways and its text runs upwards.
+function makePdf(pages){const o=[],add=s=>o.push(s);const kids=pages.map((_,i)=>`${4+i*2} 0 R`).join(' ');
+  add('<</Type/Catalog/Pages 2 0 R>>');add(`<</Type/Pages/Kids[${kids}]/Count ${pages.length}>>`);add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>');
+  pages.forEach((pg,i)=>{const s=pg.items.map(([x,y,t])=>`BT /F1 10 Tf ${pg.turn?`0 1 -1 0 ${800-y} ${x}`:`1 0 0 1 ${x} ${y}`} Tm (${t.replace(/[()\\]/g,'\\$&')}) Tj ET`).join('\n');
+    add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 800 800]/Resources<</Font<</F1 3 0 R>>>>/Contents ${5+i*2} 0 R>>`);add(`<</Length ${s.length}>>stream\n${s}\nendstream`)});
+  let t='%PDF-1.4\n';const at=o.map((s,i)=>{const p=t.length;t+=`${i+1} 0 obj\n${s}\nendobj\n`;return p}),x=t.length;
+  t+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n${at.map(a=>String(a).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;return new TextEncoder().encode(t)}
+document.querySelector('#app').onload=async e=>{const W=e.target.contentWindow,P=t=>W.parseList(t).map(r=>[r.note,r.name]);
+ try{
+  const three=[[36,'Kick'],[38,'Snare Center'],[49,'Crash 1']];
+  same('number first',P('36 Kick\n38 Snare Center\n49 Crash 1'),three);
+  same('number last',P('Kick 36\nSnare Center 38\nCrash 1 49'),three);
+  same('note name first',P('C1 Kick\nD1 - Snare Center\nC#2: Crash 1'),three);
+  same('note name and number',P('C1 36 Kick\n38 (D1) Snare Center\nCrash 1 | C#2 | 49'),three);
+  same('words before the note',P('Note 36: Kick\n• MIDI note 38 = Snare Center\n- 49 – Crash 1'),three);
+  same('two notes for one drum',P('35, 36 Kick\n38/40 Snare'),[[35,'Kick'],[36,'Kick'],[38,'Snare'],[40,'Snare']]);
+  same('numbers that belong to the name',P('36 808 Kick\n41 2 Floor\nCrash 2'),[[36,'808 Kick'],[41,'2 Floor']]);
+  same('CSV with a heading and a count column',P('#,Name,Note,MIDI\n1,Kick,C1,36\n2,"Snare, Center",D1,38\n3,Crash 1,C#2,49'.replace('#,','No,')),[[36,'Kick'],[38,'Snare, Center'],[49,'Crash 1']]);
+  same('tabs, drum and articulation apart',P('36\tKick\tHit\n38\tSnare\tCenter\n40\tSnare\tRimshot'),[[36,'Kick Hit'],[38,'Snare Center'],[40,'Snare Rimshot']]);
+  same('all notes, then all names',P('36\n38\n49\nKick\nSnare Center\nCrash 1'),three);
+  same('headings',P('SNARE\n38 Center\n40 Rimshot\nRide\n51 Bow'),[[38,'SNARE Center'],[40,'SNARE Rimshot'],[51,'Ride Bow']]);
+  same('left out lines are kept to show',W.readList('36 Kick\nsomething else\n38 Snare').skipped,['something else']);
+  same('guesses',['Racktom 2 Center','Floortom 1 Rimshot','HH Open Pedal','Cymbal 3 Crashed','Cymbal 2 Muted','Cymbal 6 Crashed','Ride Crashed','Hi-Hat Open 1'].map(W.suggest),['tom-rack-2:center','floor-tom-1:rimshot','hihat:foot-splash','crash-3:hit','crash-2:choke','','ride:edge','hihat:open-1']);
+  same('hi-hat levels',['Hi-Hat Open Tip 4','Hi-Hat Open Edge 0','Hi-Hat Edge Open 3','HH Open 3','HH Open 2 Tip','HH Open','Hi-Hat Half Open'].map(W.suggest),['hihat:open-tip-4','hihat:open-edge-0','hihat:open-3','hihat:open-3','hihat:open-tip-2','hihat:open','hihat:half-open']);
+  const plan=(a,b)=>{const p=W.mergePlan(a.split(' '),new Set(b.split(' ')));return a.split(' ').map(x=>p[x].to).join(' ')};
+  same('merge: five toms on three',plan('tom-rack-1:center tom-rack-2:center tom-rack-3:center floor-tom-1:center floor-tom-2:center','tom-rack-1:center tom-rack-2:center floor-tom-1:center'),'tom-rack-1:center tom-rack-2:center tom-rack-2:center floor-tom-1:center floor-tom-1:center');
+  same('merge: four crashes on two are spread',plan('crash-1:hit crash-2:hit crash-3:hit crash-4:hit','crash-1:hit crash-2:hit').split(' ').sort().join(' '),'crash-1:hit crash-1:hit crash-2:hit crash-2:hit');
+  same('merge: a free cymbal is used first',plan('crash-1:hit crash-3:hit','crash-1:hit crash-2:hit'),'crash-1:hit crash-2:hit');
+  same('merge: percussion, triggers and soft crashes find a sound',plan('shaker:hit tambourine:hit hihat:edge-trigger hihat:tip-trigger snare:zone-trigger crash-1:bow','tambourine:hit hihat:closed-tip snare:center crash-1:hit'),'tambourine:hit tambourine:hit hihat:closed-tip hihat:closed-tip snare:center crash-1:hit');
+  same('merge: a kit onto itself changes nothing',(()=>{const ids=W.eval('S').std.flatMap(p=>p.arts.map(a=>p.id+':'+a.id)).join(' ');return plan(ids,ids)==ids})(),true);
+  same('merge: a mute follows its cymbal',plan('crash-1:hit crash-4:hit crash-4:choke','crash-1:hit crash-2:hit crash-2:choke'),'crash-1:hit crash-2:hit crash-2:choke');
+  same('merge: hi-hat levels keep their number',plan('hihat:open-tip-0 hihat:open-tip-2 hihat:open-tip-3 hihat:open-edge-5','hihat:closed-tip hihat:open-1 hihat:open-2 hihat:open-3'),'hihat:open-1 hihat:open-2 hihat:open-3 hihat:open-3');
+  {const S=W.eval('S'),ids=S.std.flatMap(p=>p.arts.map(a=>p.id+':'+a.id)),p=W.mergePlan(ids,new Set(['kick:hit','snare:center','hihat:closed-tip','hihat:open','tom-rack-1:center','floor-tom-1:center','crash-1:hit','ride:bow']));
+   same('merge: only mutes and one-shots go silent on a basic kit',ids.filter(x=>!p[x].to&&!/:choke$/.test(x)),['one-shot:hit'])}
+  same('clear names are not questions',['Kick','Snare Rimshot','Snare Rim Only','Hi-Hat Open Edge 4','HH Closed','Racktom 2 Center','Floor Tom','Crash 3 Bow Tip','Crash 2 Muted Hit','Ride Bell','China 1 Crashed','Cymbal 2 (alias)','Tambourine Shake Hit Immediate'].filter(n=>!W.sure(n)),[]);
+  same('unclear names are questions',['Tom','Low Tom','Snare Rim','Hi-Hat','Open 2','Crash Left','Crash 1 Bell','Snare 2','Kick + Crash 1','Ride 2','Racktom 1 Edge','Floor Tom 1 2','Spock Crashed','Crash 16','Extra note grouped with Snare'].filter(n=>W.sure(n)),[]);
+  same('sounds with no standard drum',['Hand Clap','Low Conga','Shaker','Spock Crashed','Gong',''].map(n=>W.noDrum(n)),[true,true,false,false,false,false]);
+  same('every kind of EZdrummer 3 note has its own name',['Shaker Shake Hit Immediate','One Shot Hit','Hi-Hat Edge Trigger','Hi-Hat Tip Trigger','Snare Zone Trigger','Crash 3 Bow Tip'].map(n=>W.sure(n)&&W.suggest(n)),['shaker:hit','one-shot:hit','hihat:edge-trigger','hihat:tip-trigger','snare:zone-trigger','crash-3:bow']);
+  const pdf=async pages=>(await W.readPdf(makePdf(pages),()=>{})).pages.map(p=>[p.page,p.rows.map(r=>[r.note,r.name])]);
+  const table=[[60,700,'Kick'],[200,700,'36'],[240,700,'C1'],[60,680,'Snare Center'],[200,680,'38'],[240,680,'D1'],[60,660,'Crash 1'],[200,660,'49'],[240,660,'C#2']];
+  same('PDF: names on the left',await pdf([{items:table}]),[[1,three]]);
+  const chart=[[60,700,'40'],[90,700,'[Snare]{GM}'],[170,700,'Rimshot'],[60,680,'39'],[170,680,'alias'],[60,660,'38'],[170,660,'Center'],[60,640,'36'],[90,640,'[Kick]'],[170,640,'Hit'],[300,700,'82'],[330,700,'[Racktom 1]'],[420,700,'Rimshot'],[300,680,'81'],[420,680,'alias'],[300,660,'48'],[330,660,'[Racktom 1]'],[420,660,'Center']];
+  const want=[[40,'Snare Rimshot'],[39,'Snare Rimshot (alias)'],[38,'Snare Center'],[36,'Kick Hit'],[82,'Racktom 1 Rimshot'],[81,'Racktom 1 Rimshot (alias)'],[48,'Racktom 1 Center']];
+  same('PDF: two charts side by side with groups',await pdf([{items:chart}]),[[1,want]]);
+  same('PDF: the same chart turned sideways',await pdf([{items:chart,turn:true}]),[[1,want]]);
+  same('PDF: pages without a list are ignored',await pdf([{items:[[60,700,'Chapter 3'],[60,680,'12 ways to use the mixer'],[60,660,'The snare has 2 mics and 48 presets'],[400,30,'57']]},{items:table}]),[[2,three]]);
+ }catch(x){same('no errors',String(x&&x.stack||x),'')}
+ document.querySelector('#sum').textContent=document.title=bad?bad+' FAILED':'All '+lines.length+' checks passed'};
+</script></body></html>

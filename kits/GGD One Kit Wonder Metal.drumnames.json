@@ -6,19 +6,19 @@
  "notes": [
   {
    "note": 22,
-   "name": "Extra note grouped with Kick / Alt / Left",
+   "name": "Kick Alt",
    "std": "kick:hit",
    "main": false
   },
   {
    "note": 23,
-   "name": "Extra note grouped with Kick / Alt / Left",
+   "name": "Kick Left",
    "std": "kick:hit",
    "main": false
   },
   {
    "note": 24,
-   "name": "Kick / Alt / Left",
+   "name": "Kick",
    "std": "kick:hit",
    "main": true
   },
@@ -60,49 +60,49 @@
   },
   {
    "note": 41,
-   "name": "Extra note grouped with Closed Tip / Tight Tip",
-   "std": "hihat:closed-tip",
-   "main": false
+   "name": "Hi-Hat Tight Tip",
+   "std": "hihat:tight-tip",
+   "main": true
   },
   {
    "note": 42,
-   "name": "Extra note grouped with Closed Edge / Tight Edge",
-   "std": "hihat:closed-edge",
-   "main": false
+   "name": "Hi-Hat Tight Edge",
+   "std": "hihat:tight-edge",
+   "main": true
   },
   {
    "note": 43,
-   "name": "Closed Tip / Tight Tip",
+   "name": "Hi-Hat Closed Tip",
    "std": "hihat:closed-tip",
    "main": true
   },
   {
    "note": 44,
-   "name": "Closed Edge / Tight Edge",
+   "name": "Hi-Hat Closed Edge",
    "std": "hihat:closed-edge",
    "main": true
   },
   {
    "note": 45,
-   "name": "Open 1",
-   "std": "hihat:half-open",
+   "name": "Hi-Hat Open 1",
+   "std": "hihat:open-1",
    "main": true
   },
   {
    "note": 46,
-   "name": "Open 2 / Open 3",
-   "std": "hihat:open",
+   "name": "Hi-Hat Open 2",
+   "std": "hihat:open-2",
    "main": true
   },
   {
    "note": 47,
-   "name": "Extra note grouped with Open 2 / Open 3",
-   "std": "hihat:open",
-   "main": false
+   "name": "Hi-Hat Open 3",
+   "std": "hihat:open-3",
+   "main": true
   },
   {
    "note": 48,
-   "name": "Pedal",
+   "name": "Hi-Hat Pedal",
    "std": "hihat:pedal",
    "main": true
   },

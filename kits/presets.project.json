@@ -45,7 +45,8 @@
      "name": "Rim only",
      "fb": [
       "sidestick",
-      "rimshot"
+      "rimshot",
+      "center"
      ]
     },
     {
@@ -53,7 +54,8 @@
      "name": "Sidestick",
      "fb": [
       "rim-only",
-      "rimshot"
+      "rimshot",
+      "center"
      ]
     },
     {
@@ -66,6 +68,13 @@
     {
      "id": "ruff",
      "name": "Ruff",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "zone-trigger",
+     "name": "Zone trigger",
      "fb": [
       "center"
      ]
@@ -122,6 +131,125 @@
      ]
     },
     {
+     "id": "open-1",
+     "name": "Open 1",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-2",
+     "name": "Open 2",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-3",
+     "name": "Open 3",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-4",
+     "name": "Open 4",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-5",
+     "name": "Open 5",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-0",
+     "name": "Open tip 0",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-1",
+     "name": "Open tip 1",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-2",
+     "name": "Open tip 2",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-3",
+     "name": "Open tip 3",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-4",
+     "name": "Open tip 4",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-5",
+     "name": "Open tip 5",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-0",
+     "name": "Open edge 0",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-1",
+     "name": "Open edge 1",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-2",
+     "name": "Open edge 2",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-3",
+     "name": "Open edge 3",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-4",
+     "name": "Open edge 4",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-5",
+     "name": "Open edge 5",
+     "fb": [
+      "open"
+     ]
+    },
+    {
      "id": "pedal",
      "name": "Pedal",
      "fb": []
@@ -132,6 +260,20 @@
      "fb": [
       "open",
       "pedal"
+     ]
+    },
+    {
+     "id": "tip-trigger",
+     "name": "Tip, pedal decides how open",
+     "fb": [
+      "closed-tip"
+     ]
+    },
+    {
+     "id": "edge-trigger",
+     "name": "Edge, pedal decides how open",
+     "fb": [
+      "closed-edge"
      ]
     }
    ]
@@ -390,6 +532,13 @@
      "fb": []
     },
     {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
+    },
+    {
      "id": "choke",
      "name": "Choke",
      "fb": []
@@ -408,6 +557,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -429,6 +585,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -453,6 +616,13 @@
      "fb": []
     },
     {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
+    },
+    {
      "id": "choke",
      "name": "Choke",
      "fb": []
@@ -469,6 +639,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -491,6 +668,13 @@
      "fb": []
     },
     {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
+    },
+    {
      "id": "choke",
      "name": "Choke",
      "fb": []
@@ -507,6 +691,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -529,6 +720,13 @@
      "fb": []
     },
     {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
+    },
+    {
      "id": "choke",
      "name": "Choke",
      "fb": []
@@ -547,6 +745,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -580,857 +785,939 @@
      "fb": []
     }
    ]
+  },
+  {
+   "id": "shaker",
+   "name": "Shaker",
+   "group": "Percussion",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "one-shot",
+   "name": "One shot",
+   "group": "Percussion",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    }
+   ]
   }
  ],
  "kits": [
   {
-   "id": "ez3",
+   "id": "ez",
    "name": "EZdrummer 3 Main Room",
    "vendor": "Toontrack",
    "rows": [
     {
+     "note": 1,
+     "name": "One Shot Hit",
+     "std": "one-shot:hit",
+     "main": true,
+     "sug": false
+    },
+    {
+     "note": 2,
+     "name": "Shaker Shake Hit Immediate",
+     "std": "shaker:hit",
+     "main": true,
+     "sug": false
+    },
+    {
      "note": 3,
-     "name": "Shake Hit Immediate",
+     "name": "Tambourine Shake Hit Immediate",
      "std": "tambourine:hit",
      "main": true,
      "sug": false
     },
     {
      "note": 6,
-     "name": "Extra note grouped with Center / Edge / Ruff / Flam",
-     "std": "snare:center",
+     "name": "Snare Zone Trigger",
+     "std": "snare:zone-trigger",
+     "main": true,
+     "sug": false
+    },
+    {
+     "note": 7,
+     "name": "Hi-Hat Edge Trigger",
+     "std": "hihat:edge-trigger",
+     "main": true,
+     "sug": false
+    },
+    {
+     "note": 8,
+     "name": "Hi-Hat Tip Trigger",
+     "std": "hihat:tip-trigger",
+     "main": true,
+     "sug": false
+    },
+    {
+     "note": 9,
+     "name": "Hi-Hat Tip Trigger",
+     "std": "hihat:tip-trigger",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 10,
-     "name": "Extra note grouped with Pedal Closed",
+     "name": "Hi-Hat Pedal Closed",
      "std": "hihat:pedal",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 11,
-     "name": "Extra note grouped with Closed Tip / Tight Tip",
+     "name": "Hi-Hat Closed Tip",
      "std": "hihat:closed-tip",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 12,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open Tip 0",
+     "std": "hihat:open-tip-0",
+     "main": true,
+     "sug": false
     },
     {
      "note": 13,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open Tip 1",
+     "std": "hihat:open-tip-1",
+     "main": true,
+     "sug": false
     },
     {
      "note": 14,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open Tip 2",
+     "std": "hihat:open-tip-2",
+     "main": true,
+     "sug": false
     },
     {
      "note": 15,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open Tip 3",
+     "std": "hihat:open-tip-3",
+     "main": true,
+     "sug": false
     },
     {
      "note": 16,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open Tip 4",
+     "std": "hihat:open-tip-4",
+     "main": true,
+     "sug": false
     },
     {
      "note": 17,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
+     "name": "Hi-Hat Open Tip 5",
+     "std": "hihat:open-tip-5",
+     "main": true,
+     "sug": false
+    },
+    {
+     "note": 18,
+     "name": "Hi-Hat Edge Trigger",
+     "std": "hihat:edge-trigger",
      "main": false,
-     "sug": true
+     "sug": false
+    },
+    {
+     "note": 19,
+     "name": "Hi-Hat Tip Trigger",
+     "std": "hihat:tip-trigger",
+     "main": false,
+     "sug": false
+    },
+    {
+     "note": 20,
+     "name": "Hi-Hat Edge Trigger",
+     "std": "hihat:edge-trigger",
+     "main": false,
+     "sug": false
     },
     {
      "note": 21,
-     "name": "Extra note grouped with Pedal Closed",
+     "name": "Hi-Hat Pedal Closed",
      "std": "hihat:pedal",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 22,
-     "name": "Closed Edge / Tight Edge",
+     "name": "Hi-Hat Closed Edge",
      "std": "hihat:closed-edge",
      "main": true,
      "sug": false
     },
     {
      "note": 23,
-     "name": "Pedal Open",
+     "name": "Hi-Hat Pedal Open",
      "std": "hihat:foot-splash",
      "main": true,
      "sug": false
     },
     {
      "note": 24,
-     "name": "Extra note grouped with Open Edge 0-1",
-     "std": "hihat:half-open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open Edge 1",
+     "std": "hihat:open-edge-1",
+     "main": true,
+     "sug": false
     },
     {
      "note": 25,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
+     "name": "Hi-Hat Open Edge 2",
+     "std": "hihat:open-edge-2",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 26,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open Edge 3",
+     "std": "hihat:open-edge-3",
+     "main": true,
+     "sug": false
     },
     {
      "note": 27,
-     "name": "Extra note grouped with Crash / Bow Tip",
-     "std": "crash-2:hit",
-     "main": false,
-     "sug": true
+     "name": "Crash 2 Bow Tip",
+     "std": "crash-2:bow",
+     "main": true,
+     "sug": false
     },
     {
      "note": 28,
-     "name": "Extra note grouped with Crash / Bow Tip",
+     "name": "Crash 2 Crash",
      "std": "crash-2:hit",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 29,
-     "name": "Extra note grouped with Bow Tip",
+     "name": "Ride Bow Tip",
      "std": "ride:bow",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 30,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 31,
-     "name": "Extra note grouped with Crash / Bow Tip",
-     "std": "crash-3:hit",
-     "main": false,
-     "sug": true
+     "name": "Crash 3 Bow Tip",
+     "std": "crash-3:bow",
+     "main": true,
+     "sug": false
     },
     {
      "note": 32,
-     "name": "Extra note grouped with Crash / Bow Tip",
+     "name": "Crash 3 Crash",
      "std": "crash-3:hit",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 33,
-     "name": "Extra note grouped with Center / Edge / Ruff / Flam",
-     "std": "snare:center",
-     "main": false,
-     "sug": true
+     "name": "Snare Edge",
+     "std": "snare:edge",
+     "main": true,
+     "sug": false
     },
     {
      "note": 34,
-     "name": "Extra note grouped with kick Hit",
+     "name": "Kick Hit",
      "std": "kick:hit",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 35,
-     "name": "Extra note grouped with kick Hit",
+     "name": "Kick Hit",
      "std": "kick:hit",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 36,
-     "name": "kick Hit",
+     "name": "Kick Hit",
      "std": "kick:hit",
      "main": true,
      "sug": false
     },
     {
      "note": 37,
-     "name": "snare Sidestick",
+     "name": "Snare Sidestick",
      "std": "snare:sidestick",
      "main": true,
      "sug": false
     },
     {
      "note": 38,
-     "name": "Center / Edge / Ruff / Flam",
+     "name": "Snare Center",
      "std": "snare:center",
      "main": true,
      "sug": false
     },
     {
      "note": 39,
-     "name": "Extra note grouped with Center / Edge / Ruff / Flam",
+     "name": "Snare Center",
      "std": "snare:center",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 40,
-     "name": "Rimshot / Rim Only",
+     "name": "Snare Rimshot",
      "std": "snare:rimshot",
      "main": true,
      "sug": false
     },
     {
      "note": 41,
-     "name": "tom5 Hit",
+     "name": "Floortom 2 Center",
      "std": "floor-tom-2:center",
      "main": true,
      "sug": false
     },
     {
      "note": 42,
-     "name": "Closed Tip / Tight Tip",
+     "name": "Hi-Hat Closed Tip",
      "std": "hihat:closed-tip",
      "main": true,
      "sug": false
     },
     {
      "note": 43,
-     "name": "tom4 Hit",
+     "name": "Floortom 1 Center",
      "std": "floor-tom-1:center",
      "main": true,
      "sug": false
     },
     {
      "note": 44,
-     "name": "Pedal Closed",
+     "name": "Hi-Hat Pedal Closed",
      "std": "hihat:pedal",
      "main": true,
      "sug": false
     },
     {
      "note": 45,
-     "name": "tom3 Hit",
+     "name": "Racktom 3 Center",
      "std": "tom-rack-3:center",
      "main": true,
      "sug": false
     },
     {
      "note": 46,
-     "name": "Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
+     "name": "Hi-Hat Open Edge 2",
+     "std": "hihat:open-edge-2",
      "main": true,
      "sug": false
     },
     {
      "note": 47,
-     "name": "tom2 Hit",
+     "name": "Racktom 2 Center",
      "std": "tom-rack-2:center",
      "main": true,
      "sug": false
     },
     {
      "note": 48,
-     "name": "tom1 Hit",
+     "name": "Racktom 1 Center",
      "std": "tom-rack-1:center",
      "main": true,
      "sug": false
     },
     {
      "note": 49,
-     "name": "Crash / Bow Tip",
+     "name": "Crash 2 Crash",
      "std": "crash-2:hit",
      "main": true,
      "sug": false
     },
     {
      "note": 50,
-     "name": "Muted Hit",
+     "name": "Crash 2 Muted Hit",
      "std": "crash-2:choke",
      "main": true,
      "sug": false
     },
     {
      "note": 51,
-     "name": "Bow Tip",
+     "name": "Ride Bow Tip",
      "std": "ride:bow",
      "main": true,
      "sug": false
     },
     {
      "note": 52,
-     "name": "Extra note grouped with ride Edge",
+     "name": "Ride Edge",
      "std": "ride:edge",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 53,
-     "name": "ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": true,
      "sug": false
     },
     {
      "note": 54,
-     "name": "Muted Hit",
+     "name": "Ride Muted Hit",
      "std": "ride:choke",
      "main": true,
      "sug": false
     },
     {
      "note": 55,
-     "name": "Crash / Bow Tip",
+     "name": "Crash 1 Crash",
      "std": "crash-1:hit",
      "main": true,
      "sug": false
     },
     {
      "note": 56,
-     "name": "Muted Hit",
+     "name": "Crash 1 Muted Hit",
      "std": "crash-1:choke",
      "main": true,
      "sug": false
     },
     {
      "note": 57,
-     "name": "Crash / Bow Tip",
+     "name": "Crash 3 Crash",
      "std": "crash-3:hit",
      "main": true,
      "sug": false
     },
     {
      "note": 58,
-     "name": "Muted Hit",
+     "name": "Crash 3 Muted Hit",
      "std": "crash-3:choke",
      "main": true,
      "sug": false
     },
     {
      "note": 59,
-     "name": "ride Edge",
+     "name": "Ride Edge",
      "std": "ride:edge",
      "main": true,
      "sug": false
     },
     {
      "note": 60,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open Edge 4",
+     "std": "hihat:open-edge-4",
+     "main": true,
+     "sug": false
     },
     {
      "note": 61,
-     "name": "Extra note grouped with Closed Tip / Tight Tip",
+     "name": "Hi-Hat Closed Tip",
      "std": "hihat:closed-tip",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 62,
-     "name": "Extra note grouped with Closed Edge / Tight Edge",
-     "std": "hihat:closed-edge",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Tight Edge",
+     "std": "hihat:tight-edge",
+     "main": true,
+     "sug": false
     },
     {
      "note": 63,
-     "name": "Extra note grouped with Closed Tip / Tight Tip",
-     "std": "hihat:closed-tip",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Tight Tip",
+     "std": "hihat:tight-tip",
+     "main": true,
+     "sug": false
     },
     {
      "note": 64,
-     "name": "Open Edge 0-1",
-     "std": "hihat:half-open",
+     "name": "Hi-Hat Open Edge 0",
+     "std": "hihat:open-edge-0",
      "main": true,
      "sug": false
     },
     {
      "note": 65,
-     "name": "Extra note grouped with Closed Edge / Tight Edge",
+     "name": "Hi-Hat Closed Edge",
      "std": "hihat:closed-edge",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 66,
-     "name": "Extra note grouped with Center / Edge / Ruff / Flam",
+     "name": "Snare Center",
      "std": "snare:center",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 67,
-     "name": "Extra note grouped with snare Sidestick",
+     "name": "Snare Sidestick",
      "std": "snare:sidestick",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 68,
-     "name": "Extra note grouped with Center / Edge / Ruff / Flam",
+     "name": "Snare Center",
      "std": "snare:center",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 69,
-     "name": "Extra note grouped with Center / Edge / Ruff / Flam",
+     "name": "Snare Center",
      "std": "snare:center",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 70,
-     "name": "Extra note grouped with Center / Edge / Ruff / Flam",
+     "name": "Snare Center",
      "std": "snare:center",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 71,
-     "name": "Extra note grouped with Rimshot / Rim Only",
-     "std": "snare:rimshot",
-     "main": false,
-     "sug": true
+     "name": "Snare Rim Only",
+     "std": "snare:rim-only",
+     "main": true,
+     "sug": false
     },
     {
      "note": 72,
-     "name": "Extra note grouped with Rimshot / Rim Only",
-     "std": "floor-tom-2:rimshot",
-     "main": false,
-     "sug": true
+     "name": "Floortom 2 Rim Only",
+     "std": "floor-tom-2:rim-only",
+     "main": true,
+     "sug": false
     },
     {
      "note": 73,
-     "name": "Rimshot / Rim Only",
+     "name": "Floortom 2 Rimshot",
      "std": "floor-tom-2:rimshot",
      "main": true,
      "sug": false
     },
     {
      "note": 74,
-     "name": "Extra note grouped with Rimshot / Rim Only",
-     "std": "floor-tom-1:rimshot",
-     "main": false,
-     "sug": true
+     "name": "Floortom 1 Rim Only",
+     "std": "floor-tom-1:rim-only",
+     "main": true,
+     "sug": false
     },
     {
      "note": 75,
-     "name": "Rimshot / Rim Only",
+     "name": "Floortom 1 Rimshot",
      "std": "floor-tom-1:rimshot",
      "main": true,
      "sug": false
     },
     {
      "note": 76,
-     "name": "Extra note grouped with Rimshot / Rim Only",
-     "std": "snare:rimshot",
+     "name": "Snare Rim Only",
+     "std": "snare:rim-only",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 77,
-     "name": "Extra note grouped with Rimshot / Rim Only",
-     "std": "tom-rack-3:rimshot",
-     "main": false,
-     "sug": true
+     "name": "Racktom 3 Rim Only",
+     "std": "tom-rack-3:rim-only",
+     "main": true,
+     "sug": false
     },
     {
      "note": 78,
-     "name": "Rimshot / Rim Only",
+     "name": "Racktom 3 Rimshot",
      "std": "tom-rack-3:rimshot",
      "main": true,
      "sug": false
     },
     {
      "note": 79,
-     "name": "Extra note grouped with Rimshot / Rim Only",
-     "std": "tom-rack-2:rimshot",
-     "main": false,
-     "sug": true
+     "name": "Racktom 2 Rim Only",
+     "std": "tom-rack-2:rim-only",
+     "main": true,
+     "sug": false
     },
     {
      "note": 80,
-     "name": "Rimshot / Rim Only",
+     "name": "Racktom 2 Rimshot",
      "std": "tom-rack-2:rimshot",
      "main": true,
      "sug": false
     },
     {
      "note": 81,
-     "name": "Extra note grouped with Rimshot / Rim Only",
-     "std": "tom-rack-1:rimshot",
-     "main": false,
-     "sug": true
+     "name": "Racktom 1 Rim Only",
+     "std": "tom-rack-1:rim-only",
+     "main": true,
+     "sug": false
     },
     {
      "note": 82,
-     "name": "Rimshot / Rim Only",
+     "name": "Racktom 1 Rimshot",
      "std": "tom-rack-1:rimshot",
      "main": true,
      "sug": false
     },
     {
      "note": 83,
-     "name": "Extra note grouped with Muted Hit",
+     "name": "Crash 1 Muted Hit",
      "std": "crash-1:choke",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 84,
-     "name": "Extra note grouped with Crash / Bow Tip",
-     "std": "crash-1:hit",
-     "main": false,
-     "sug": true
+     "name": "Crash 1 Bow Tip",
+     "std": "crash-1:bow",
+     "main": true,
+     "sug": false
     },
     {
      "note": 85,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 86,
-     "name": "Extra note grouped with Crash / Bow Tip",
+     "name": "Crash 1 Crash",
      "std": "crash-1:hit",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 87,
-     "name": "Extra note grouped with Crash / Bow Tip",
-     "std": "crash-1:hit",
+     "name": "Crash 1 Bow Tip",
+     "std": "crash-1:bow",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 88,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 89,
-     "name": "Extra note grouped with Crash / Bow Tip",
-     "std": "crash-2:hit",
+     "name": "Crash 2 Bow Tip",
+     "std": "crash-2:bow",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 90,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 91,
-     "name": "Extra note grouped with Crash / Bow Tip",
+     "name": "Crash 2 Crash",
      "std": "crash-2:hit",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 92,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 93,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 94,
-     "name": "Extra note grouped with Muted Hit",
+     "name": "Crash 2 Muted Hit",
      "std": "crash-2:choke",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 95,
-     "name": "Extra note grouped with Muted Hit",
+     "name": "Crash 4 Muted Hit",
      "std": "crash-4:choke",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 96,
-     "name": "Extra note grouped with Crash / Bow Tip",
-     "std": "crash-4:hit",
-     "main": false,
-     "sug": true
+     "name": "Crash 4 Bow Tip",
+     "std": "crash-4:bow",
+     "main": true,
+     "sug": false
     },
     {
      "note": 97,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 98,
-     "name": "Crash / Bow Tip",
+     "name": "Crash 4 Crash",
      "std": "crash-4:hit",
      "main": true,
      "sug": false
     },
     {
      "note": 99,
-     "name": "Muted Hit",
+     "name": "Crash 4 Muted Hit",
      "std": "crash-4:choke",
      "main": true,
      "sug": false
     },
     {
      "note": 100,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 101,
-     "name": "Extra note grouped with Crash / Bow Tip",
-     "std": "crash-3:hit",
+     "name": "Crash 3 Bow Tip",
+     "std": "crash-3:bow",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 102,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 103,
-     "name": "Extra note grouped with Crash / Bow Tip",
+     "name": "Crash 3 Crash",
      "std": "crash-3:hit",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 104,
-     "name": "Extra note grouped with Bow Tip",
+     "name": "Ride Bow Tip",
      "std": "ride:bow",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 105,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 106,
-     "name": "Extra note grouped with Muted Hit",
+     "name": "Crash 3 Muted Hit",
      "std": "crash-3:choke",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 107,
-     "name": "Extra note grouped with Muted Hit",
+     "name": "Crash 3 Muted Hit",
      "std": "crash-3:choke",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 108,
-     "name": "Extra note grouped with Bow Tip",
+     "name": "Ride Bow Tip",
      "std": "ride:bow",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 109,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 110,
-     "name": "Extra note grouped with ride Edge",
+     "name": "Ride Edge",
      "std": "ride:edge",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 111,
-     "name": "Extra note grouped with Bow Tip",
+     "name": "Ride Bow Tip",
      "std": "ride:bow",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 112,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 113,
-     "name": "Extra note grouped with Bow Tip",
+     "name": "Ride Bow Tip",
      "std": "ride:bow",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 114,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 115,
-     "name": "Extra note grouped with ride Edge",
+     "name": "Ride Edge",
      "std": "ride:edge",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 116,
-     "name": "Extra note grouped with Bow Tip",
+     "name": "Ride Bow Tip",
      "std": "ride:bow",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 117,
-     "name": "Extra note grouped with ride Bell",
+     "name": "Ride Bell",
      "std": "ride:bell",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 118,
-     "name": "Extra note grouped with Muted Hit",
+     "name": "Ride Muted Hit",
      "std": "ride:choke",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 119,
-     "name": "Extra note grouped with Closed Tip / Tight Tip",
+     "name": "Hi-Hat Closed Tip",
      "std": "hihat:closed-tip",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 120,
-     "name": "Extra note grouped with Open Edge 0-1",
-     "std": "hihat:half-open",
+     "name": "Hi-Hat Open Edge 0",
+     "std": "hihat:open-edge-0",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 121,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
+     "name": "Hi-Hat Open Edge 4",
+     "std": "hihat:open-edge-4",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 122,
-     "name": "Extra note grouped with Closed Edge / Tight Edge",
+     "name": "Hi-Hat Closed Edge",
      "std": "hihat:closed-edge",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 123,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
+     "name": "Hi-Hat Open Edge 2",
+     "std": "hihat:open-edge-2",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 124,
-     "name": "Extra note grouped with Open Edge 2-5 / Open Tip",
-     "std": "hihat:open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open Edge 5",
+     "std": "hihat:open-edge-5",
+     "main": true,
+     "sug": false
     },
     {
      "note": 125,
-     "name": "Extra note grouped with Center / Edge / Ruff / Flam",
+     "name": "Snare Center",
      "std": "snare:center",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 126,
-     "name": "Extra note grouped with Rimshot / Rim Only",
+     "name": "Snare Rimshot",
      "std": "snare:rimshot",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 127,
-     "name": "Extra note grouped with snare Sidestick",
+     "name": "Snare Sidestick",
      "std": "snare:sidestick",
      "main": false,
-     "sug": true
+     "sug": false
     }
    ]
   },
   {
-   "id": "ggd-metal",
+   "id": "ggd",
    "name": "GGD One Kit Wonder: Metal",
    "vendor": "GetGood Drums",
    "rows": [
     {
      "note": 22,
-     "name": "Extra note grouped with Kick / Alt / Left",
+     "name": "Kick Alt",
      "std": "kick:hit",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 23,
-     "name": "Extra note grouped with Kick / Alt / Left",
+     "name": "Kick Left",
      "std": "kick:hit",
      "main": false,
-     "sug": true
+     "sug": false
     },
     {
      "note": 24,
-     "name": "Kick / Alt / Left",
+     "name": "Kick",
      "std": "kick:hit",
      "main": true,
      "sug": false
@@ -1479,56 +1766,56 @@
     },
     {
      "note": 41,
-     "name": "Extra note grouped with Closed Tip / Tight Tip",
-     "std": "hihat:closed-tip",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Tight Tip",
+     "std": "hihat:tight-tip",
+     "main": true,
+     "sug": false
     },
     {
      "note": 42,
-     "name": "Extra note grouped with Closed Edge / Tight Edge",
-     "std": "hihat:closed-edge",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Tight Edge",
+     "std": "hihat:tight-edge",
+     "main": true,
+     "sug": false
     },
     {
      "note": 43,
-     "name": "Closed Tip / Tight Tip",
+     "name": "Hi-Hat Closed Tip",
      "std": "hihat:closed-tip",
      "main": true,
      "sug": false
     },
     {
      "note": 44,
-     "name": "Closed Edge / Tight Edge",
+     "name": "Hi-Hat Closed Edge",
      "std": "hihat:closed-edge",
      "main": true,
      "sug": false
     },
     {
      "note": 45,
-     "name": "Open 1",
-     "std": "hihat:half-open",
+     "name": "Hi-Hat Open 1",
+     "std": "hihat:open-1",
      "main": true,
      "sug": false
     },
     {
      "note": 46,
-     "name": "Open 2 / Open 3",
-     "std": "hihat:open",
+     "name": "Hi-Hat Open 2",
+     "std": "hihat:open-2",
      "main": true,
      "sug": false
     },
     {
      "note": 47,
-     "name": "Extra note grouped with Open 2 / Open 3",
-     "std": "hihat:open",
-     "main": false,
-     "sug": true
+     "name": "Hi-Hat Open 3",
+     "std": "hihat:open-3",
+     "main": true,
+     "sug": false
     },
     {
      "note": 48,
-     "name": "Pedal",
+     "name": "Hi-Hat Pedal",
      "std": "hihat:pedal",
      "main": true,
      "sug": false
@@ -1634,8 +1921,8 @@
    ]
   }
  ],
- "src": "ez3",
- "tgt": "ggd-metal",
+ "src": "ez",
+ "tgt": "ggd",
  "ovr": {},
  "oct": "C3"
 }

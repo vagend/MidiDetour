@@ -45,7 +45,8 @@
      "name": "Rim only",
      "fb": [
       "sidestick",
-      "rimshot"
+      "rimshot",
+      "center"
      ]
     },
     {
@@ -53,7 +54,8 @@
      "name": "Sidestick",
      "fb": [
       "rim-only",
-      "rimshot"
+      "rimshot",
+      "center"
      ]
     },
     {
@@ -66,6 +68,13 @@
     {
      "id": "ruff",
      "name": "Ruff",
+     "fb": [
+      "center"
+     ]
+    },
+    {
+     "id": "zone-trigger",
+     "name": "Zone trigger",
      "fb": [
       "center"
      ]
@@ -122,6 +131,125 @@
      ]
     },
     {
+     "id": "open-1",
+     "name": "Open 1",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-2",
+     "name": "Open 2",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-3",
+     "name": "Open 3",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-4",
+     "name": "Open 4",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-5",
+     "name": "Open 5",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-0",
+     "name": "Open tip 0",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-1",
+     "name": "Open tip 1",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-2",
+     "name": "Open tip 2",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-3",
+     "name": "Open tip 3",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-4",
+     "name": "Open tip 4",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-tip-5",
+     "name": "Open tip 5",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-0",
+     "name": "Open edge 0",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-1",
+     "name": "Open edge 1",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-2",
+     "name": "Open edge 2",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-3",
+     "name": "Open edge 3",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-4",
+     "name": "Open edge 4",
+     "fb": [
+      "open"
+     ]
+    },
+    {
+     "id": "open-edge-5",
+     "name": "Open edge 5",
+     "fb": [
+      "open"
+     ]
+    },
+    {
      "id": "pedal",
      "name": "Pedal",
      "fb": []
@@ -132,6 +260,20 @@
      "fb": [
       "open",
       "pedal"
+     ]
+    },
+    {
+     "id": "tip-trigger",
+     "name": "Tip, pedal decides how open",
+     "fb": [
+      "closed-tip"
+     ]
+    },
+    {
+     "id": "edge-trigger",
+     "name": "Edge, pedal decides how open",
+     "fb": [
+      "closed-edge"
      ]
     }
    ]
@@ -390,6 +532,13 @@
      "fb": []
     },
     {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
+    },
+    {
      "id": "choke",
      "name": "Choke",
      "fb": []
@@ -408,6 +557,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -429,6 +585,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -453,6 +616,13 @@
      "fb": []
     },
     {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
+    },
+    {
      "id": "choke",
      "name": "Choke",
      "fb": []
@@ -469,6 +639,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -491,6 +668,13 @@
      "fb": []
     },
     {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
+    },
+    {
      "id": "choke",
      "name": "Choke",
      "fb": []
@@ -507,6 +691,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -529,6 +720,13 @@
      "fb": []
     },
     {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
+    },
+    {
      "id": "choke",
      "name": "Choke",
      "fb": []
@@ -547,6 +745,13 @@
      "id": "hit",
      "name": "Hit",
      "fb": []
+    },
+    {
+     "id": "bow",
+     "name": "Bow",
+     "fb": [
+      "hit"
+     ]
     },
     {
      "id": "choke",
@@ -571,6 +776,32 @@
   {
    "id": "tambourine",
    "name": "Tambourine",
+   "group": "Percussion",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "shaker",
+   "name": "Shaker",
+   "group": "Percussion",
+   "fb": [],
+   "arts": [
+    {
+     "id": "hit",
+     "name": "Hit",
+     "fb": []
+    }
+   ]
+  },
+  {
+   "id": "one-shot",
+   "name": "One shot",
    "group": "Percussion",
    "fb": [],
    "arts": [

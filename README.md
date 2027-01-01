@@ -1,4 +1,4 @@
-# Midi Detour (VST3) — version 0.1, untested
+# Midi Detour (VST3) — version 0.1, early test version
 
 Translates drum MIDI from one kit to others using the standard names from the Drum Name Assistant.
 
@@ -32,12 +32,13 @@ channel listed for that kit.
 
 ## Make and share drum maps
 Open the [Drum Name Assistant](https://vagend.github.io/MidiDetour/) in a browser. There is nothing to install.
-- **Copy link** (Kit files tab) puts your map in a link. Send it to anyone; nobody needs an account.
+- **Make a map** can read a plugin's note chart from a PDF, a screenshot, a text file or a CSV. The file is read in the browser and never uploaded.
+- **Copy a link instead** (last step of Make a map) puts your map in a link. Send it to anyone; nobody needs an account.
 - **Share with everyone** puts your map on the public list. Nobody needs an account. You can remove it later from the same browser.
-- **Shared maps** lists what people have shared. Press **Add to my kits** to use one.
+- **Find a map** lists what people have shared. Press **Add to my maps** to use one.
 
 ## Files
-- app/: the Drum Name Assistant. kits/: its built-in presets. docs/: the naming scheme and file formats.
+- app/: the Drum Name Assistant. app/pdfjs/ (pdf.js) and app/tesseract/ (Tesseract.js) read PDFs and pictures; both are Apache-2.0, and their licenses are in their folders. kits/: its built-in presets. docs/: the naming scheme and file formats.
 - Source/DrumCore.h: the matching logic (plain C++, no JUCE). test/ checks it against the app.
 - Source/PluginProcessor.*, Source/PluginEditor.*: the JUCE plugin.
 - server/: the shared maps service. It checks each map and keeps a daily count per scrambled address to limit spam, never the address itself.
