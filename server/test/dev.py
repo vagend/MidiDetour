@@ -15,6 +15,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8787
 FILES = {
+    '/maps.js': (ROOT / 'app/maps.js', 'text/javascript'),
     '/worker.js': (HERE.parent / 'worker.js', 'text/javascript'),
     '/local.js': (HERE / 'local.js', 'text/javascript'),
     '/test.html': (HERE / 'test.html', 'text/html'),

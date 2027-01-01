@@ -46,6 +46,7 @@ dialog{border:1px solid var(--line);border-radius:8px;background:var(--card);col
 dialog textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,monospace}
 .note{background:var(--card);border-left:3px solid var(--acc);padding:8px 12px;margin-bottom:14px}
 .maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px}
+[hidden]{display:none!important}
 .map{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .map h3{margin:0}.map p{margin:0}.map .row{margin:auto 0 0;padding-top:4px}
 .about{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -76,32 +77,43 @@ details{margin:14px 0}summary{cursor:pointer;color:var(--acc);padding:4px 0}
 <header><h1><button data-tab="home">Drum Name Assistant</button></h1><nav id="nav"></nav><span class="row" id="files" style="margin:0 0 0 auto"><button class="b" data-act="psave">Save project</button><button class="b" data-act="open">Open file</button></span></header>
 <main id="app"></main>
 <dialog id="dlg"><div id="dlgbody"></div></dialog>
+<script src="maps.js"></script>
 <script>
 // ---------- Standard naming scheme ----------
 // Every hit has a standard ID written as  part:articulation  (for example snare:rimshot, crash-2:choke).
 // Each part and each articulation can list what to use instead when a kit lacks it.
 const A=(id,name,fb=[])=>({id,name,fb});
-// How far open: 0 is barely open, 5 is fully open. Some plugins also tell tip and edge apart.
-const HATOPEN=()=>[...[1,2,3,4,5].map(n=>A('open-'+n,'Open '+n,['open'])),...[0,1,2,3,4,5].map(n=>A('open-tip-'+n,'Open tip '+n,['open'])),...[0,1,2,3,4,5].map(n=>A('open-edge-'+n,'Open edge '+n,['open']))];
+// How far open: 0 is barely open, 5 or 6 is fully open. Some plugins also tell tip, edge and bell apart.
+const HATOPEN=()=>[['open','Open'],['open-tip','Open tip'],['open-edge','Open edge'],['open-bell','Open bell']].flatMap(([i,n])=>[0,1,2,3,4,5,6].map(k=>A(i+'-'+k,n+' '+k,['open'])));
 function defStd(){
  const p=[],P=(id,name,group,fb,arts)=>p.push({id,name,group,fb,arts});
  const TOM=()=>[A('center','Center'),A('rimshot','Rimshot',['center']),A('rim-only','Rim only',['rimshot','center'])];
- const CYM=()=>[A('hit','Hit'),A('bow','Bow',['hit']),A('choke','Choke')];
+ const CYM=()=>[A('hit','Hit'),A('bow','Bow',['hit']),A('bow-shank','Bow, side of the stick',['bow','hit']),A('edge','Edge',['hit']),A('bell','Bell',['bow','hit']),A('bell-tip','Bell tip',['bell','bow','hit']),A('choke','Choke')];
+ const RIDE=()=>[A('bow','Bow'),A('bow-shank','Bow, side of the stick',['bow']),A('edge','Edge',['bow']),A('bell','Bell',['bell-tip','bow']),A('bell-tip','Bell tip',['bell','bow']),A('choke','Choke')];
+ const ONE=()=>[A('hit','Hit')],MUTE=()=>[A('hit','Hit'),A('mute','Muted hit',['hit'])],LONG=()=>[A('hit','Hit'),A('short','Short',['hit','long']),A('long','Long',['hit','short'])];
  const prev=(base,i)=>[...Array(i-1)].map((_,j)=>base+(i-1-j));
- P('kick','Kick','Kick',[],[A('hit','Hit')]);
- P('snare','Snare','Snare',[],[A('center','Center'),A('edge','Edge',['center']),A('rimshot','Rimshot',['center']),A('rim-only','Rim only',['sidestick','rimshot','center']),A('sidestick','Sidestick',['rim-only','rimshot','center']),A('flam','Flam',['center']),A('ruff','Ruff',['center']),A('zone-trigger','Zone trigger',['center'])]);
- P('hihat','Hi-hat','Hi-hat',[],[A('closed-tip','Closed tip'),A('closed-edge','Closed edge',['closed-tip']),A('tight-tip','Tight tip',['closed-tip']),A('tight-edge','Tight edge',['closed-edge','tight-tip','closed-tip']),A('half-open','Half open',['open','closed-edge']),A('open','Open',['half-open']),...HATOPEN(),A('pedal','Pedal'),A('foot-splash','Foot splash',['open','pedal']),A('tip-trigger','Tip, pedal decides how open',['closed-tip']),A('edge-trigger','Edge, pedal decides how open',['closed-edge'])]);
- for(let i=1;i<=4;i++)P('tom-rack-'+i,'Rack tom '+i,'Toms',prev('tom-rack-',i),TOM());
- for(let i=1;i<=3;i++)P('floor-tom-'+i,'Floor tom '+i,'Toms',prev('floor-tom-',i),TOM());
- P('ride','Ride','Cymbals',[],[A('bow','Bow'),A('edge','Edge',['bow']),A('bell','Bell',['bow']),A('choke','Choke')]);
- for(let i=1;i<=4;i++)P('crash-'+i,'Crash '+i,'Cymbals',prev('crash-',i),CYM());
- P('china-1','China 1','Cymbals',[],CYM());P('china-2','China 2','Cymbals',['china-1'],CYM());
- P('splash-1','Splash 1','Cymbals',[],CYM());P('splash-2','Splash 2','Cymbals',['splash-1'],CYM());
- P('stack-1','Stack 1','Cymbals',['china-1'],CYM());
+ P('kick','Kick','Kick',[],[A('hit','Hit',['left','alt']),A('left','Left foot',['hit']),A('alt','Other kick',['hit'])]);
+ const SNARE=()=>[A('center','Center'),A('edge','Edge',['center']),A('ghost','Ghost note',['center']),A('rimshot','Rimshot',['center']),A('rim-only','Rim only',['sidestick','rimshot','center']),A('sidestick','Sidestick',['rim-only','rimshot','center']),A('flam','Flam',['center']),A('ruff','Ruff',['center']),A('off','Snares off',['center']),A('zone-trigger','Zone trigger',['center'])];
+ P('snare','Snare','Snare',[],SNARE());P('snare-2','Snare 2','Snare',['snare'],SNARE());
+ const HAT=foot=>[A('closed-tip','Closed tip'),A('closed-edge','Closed edge',['closed-tip']),A('closed-bell','Closed bell',['closed-tip']),A('tight-tip','Tight tip',['closed-tip']),A('tight-edge','Tight edge',['closed-edge','tight-tip','closed-tip']),A('tight-bell','Tight bell',['closed-bell','tight-tip','closed-tip']),A('half-open','Half open',['open','closed-edge']),A('open','Open',['half-open']),...HATOPEN(),...(foot?[A('pedal','Pedal'),A('foot-splash','Foot splash',['open','pedal'])]:[]),
+  A('trigger','Pedal decides how open',['tip-trigger','edge-trigger','closed-tip','closed-edge']),A('tip-trigger','Tip, pedal decides how open',['trigger','closed-tip']),A('edge-trigger','Edge, pedal decides how open',['trigger','closed-edge']),A('bell-trigger','Bell, pedal decides how open',['trigger','closed-bell','closed-tip'])];
+ P('hihat','Hi-hat','Hi-hat',[],HAT(true));
+ for(let i=1;i<=2;i++)P('aux-hat-'+i,'Extra hi-hat '+i,'Hi-hat',['hihat'],HAT());
+ for(let i=1;i<=8;i++)P('tom-rack-'+i,'Rack tom '+i,'Toms',prev('tom-rack-',i),TOM());
+ for(let i=1;i<=4;i++)P('floor-tom-'+i,'Floor tom '+i,'Toms',prev('floor-tom-',i),TOM());
+ P('ride','Ride','Cymbals',[],RIDE());P('ride-2','Ride 2','Cymbals',['ride'],RIDE());
+ for(let i=1;i<=6;i++)P('crash-'+i,'Crash '+i,'Cymbals',prev('crash-',i),CYM());
+ P('china-1','China 1','Cymbals',[],CYM());P('china-2','China 2','Cymbals',['china-1'],CYM());P('china-3','China 3','Cymbals',['china-2','china-1'],CYM());
+ P('splash-1','Splash 1','Cymbals',[],CYM());P('splash-2','Splash 2','Cymbals',['splash-1'],CYM());P('splash-3','Splash 3','Cymbals',['splash-2','splash-1'],CYM());
+ P('stack-1','Stack 1','Cymbals',['china-1'],CYM());for(let i=2;i<=4;i++)P('stack-'+i,'Stack '+i,'Cymbals',prev('stack-',i),CYM());
+ for(let i=1;i<=2;i++)P('bell-'+i,'Bell '+i,'Cymbals',prev('bell-',i),[A('hit','Hit'),A('choke','Choke')]);
  P('cowbell','Cowbell','Percussion',[],[A('hit','Hit')]);
  P('tambourine','Tambourine','Percussion',[],[A('hit','Hit')]);
  P('shaker','Shaker','Percussion',[],[A('hit','Hit')]);
  P('one-shot','One shot','Percussion',[],[A('hit','Hit')]);
+ P('clap','Clap','Percussion',[],ONE());P('sticks','Sticks','Percussion',[],ONE());P('claves','Claves','Percussion',[],ONE());
+ for(const[i,n]of[['conga','Conga'],['bongo','Bongo'],['timbale','Timbale'],['agogo','Agogo'],['woodblock','Wood block']]){P(i+'-1',n+' high','Percussion',[i+'-2'],MUTE());P(i+'-2',n+' low','Percussion',[i+'-1'],MUTE())}
+ P('triangle','Triangle','Percussion',[],MUTE());P('cuica','Cuica','Percussion',[],MUTE());P('guiro','Guiro','Percussion',[],LONG());P('whistle','Whistle','Percussion',[],LONG());P('vibraslap','Vibraslap','Percussion',[],ONE());P('percussion','Other percussion','Percussion',[],ONE());
  return p;
 }
 
@@ -168,7 +180,8 @@ const EZ3=`3 Tambourine Shake Hit Immediate
 84,87 Crash 1 Bow Tip
 96 Crash 4 Bow Tip
 124 Hi-Hat Open Edge 5`;
-const GGD=`24 Kick
+const GGD=`17 Hi-Hat CC
+24 Kick
 22 Kick Alt
 23 Kick Left
 26 Snare
@@ -234,14 +247,20 @@ function bfs(start,next){const out=[],seen=new Set([start]),q=[start];while(q.le
 // The same logic is in Source/DrumCore.h: change both, then run test/make-cases.sh and test/run.sh.
 const splitId=id=>{const i=id.indexOf(':');return[id.slice(0,i),id.slice(i+1)]};
 const numOf=p=>{const m=p.match(/-(\d)$/);return m?+m[1]:1};
-const familyOf=p=>/^(tom-rack|floor-tom)-\d$/.test(p)?'tom':/^(crash|china|splash|stack)-\d$/.test(p)?p.slice(0,-2):['ride','hihat','cowbell','tambourine','shaker'].includes(p)?p:'';
+const familyOf=p=>/^(tom-rack|floor-tom)-\d$/.test(p)?'tom':/^(crash|china|splash|stack|bell|ride|conga|bongo|timbale|agogo|woodblock)-\d$/.test(p)?p.slice(0,-2):/^aux-hat-\d$/.test(p)?'hihat':
+ ['ride','hihat','cowbell','tambourine','shaker','clap','sticks','claves','triangle','guiro','vibraslap'].includes(p)?p:'';
 // What to try when a kit has none of that drum: a family of drums, or one exact sound.
-const STANDIN={crash:['crash','ride:edge','china','splash','stack','ride'],china:['china','stack','crash','splash','ride:edge','ride'],splash:['splash','crash','china','stack','ride:edge','ride'],stack:['stack','china','splash','crash','ride:edge','ride'],
- ride:['hihat:closed-tip','hihat:closed-edge','hihat','crash'],hihat:['ride'],cowbell:['ride:bell','snare:sidestick','snare:rim-only','ride'],tambourine:['shaker','hihat:closed-tip','hihat:closed-edge','hihat'],shaker:['tambourine','hihat:closed-tip','hihat:closed-edge','hihat']};
+// Drum machines without cymbals still have an open hi-hat.
+const OPENHAT=['hihat:open-4','hihat:open-3','hihat:open-5','hihat:open-2','hihat:open-1','hihat:open','hihat:half-open'];
+const STANDIN={crash:['crash','ride:edge','china','splash','stack','ride',...OPENHAT],china:['china','stack','crash','splash','ride:edge','ride',...OPENHAT],splash:['splash','crash','china','stack','ride:edge','ride',...OPENHAT],stack:['stack','china','splash','crash','ride:edge','ride',...OPENHAT],
+ ride:['ride','hihat:closed-tip','hihat:closed-edge','hihat','crash'],hihat:['hihat','ride'],cowbell:['ride:bell','snare:sidestick','snare:rim-only','ride'],tambourine:['shaker','hihat:closed-tip','hihat:closed-edge','hihat'],shaker:['tambourine','hihat:closed-tip','hihat:closed-edge','hihat'],
+ bell:['bell','ride:bell','cowbell','splash','ride'],clap:['snare:rimshot','snare:center'],sticks:['claves','woodblock','snare:sidestick','snare:rim-only','hihat:closed-tip'],claves:['woodblock','sticks','snare:sidestick','snare:rim-only','hihat:closed-tip'],
+ conga:['conga','bongo','timbale','tom'],bongo:['bongo','conga','timbale','tom'],timbale:['timbale','conga','bongo','tom'],agogo:['agogo','cowbell','woodblock','ride:bell','ride'],woodblock:['woodblock','claves','sticks','snare:sidestick','snare:rim-only','cowbell','hihat:closed-tip'],
+ triangle:['ride:bell','ride'],guiro:['vibraslap','shaker','hihat:closed-tip','hihat'],vibraslap:['guiro','shaker','hihat:closed-tip','hihat']};
 const FOOT=['pedal','foot-splash'];
 // How open a hi-hat sound is, 0 closed to 1000 fully open. The same number on two plugins counts as equally open.
-function hatSpot(a){const m=a.match(/^open-(?:(tip|edge)-)?([0-5])$/);if(m)return{v:100+180*+m[2],z:m[1]||'',open:true};
- return{'tight-tip':{v:-150,z:'tip'},'tight-edge':{v:-150,z:'edge'},'closed-tip':{v:0,z:'tip'},'closed-edge':{v:0,z:'edge'},'half-open':{v:400,z:'',open:true},open:{v:820,z:'',open:true},'foot-splash':{v:350,z:'',open:true}}[a]||null}
+function hatSpot(a){const m=a.match(/^open-(?:(tip|edge|bell)-)?([0-6])$/);if(m)return{v:100+180*+m[2],z:m[1]||'',open:true};
+ return{'tight-tip':{v:-150,z:'tip'},'tight-edge':{v:-150,z:'edge'},'tight-bell':{v:-150,z:'bell'},'closed-bell':{v:0,z:'bell'},'closed-tip':{v:0,z:'tip'},'closed-edge':{v:0,z:'edge'},'half-open':{v:400,z:'',open:true},open:{v:820,z:'',open:true},'foot-splash':{v:350,z:'',open:true}}[a]||null}
 function mergePlan(ids,has){
  const src=new Set(ids),kitHas=p=>{const P=partById(p);return!!P&&P.arts.some(a=>a.id!='choke'&&!(p=='hihat'&&FOOT.includes(a.id))&&has.has(p+':'+a.id))};
  const srcParts=S.std.filter(P=>P.arts.some(a=>src.has(P.id+':'+a.id))).map(P=>P.id),to={},load={};
@@ -249,7 +268,7 @@ function mergePlan(ids,has){
  // Drums both kits have stay as they are.
  for(const p of srcParts)if(kitHas(p)){to[p]=p;load[p]=(load[p]||0)+1}
  // Toms: keep high to low in order, and share a tom only when there are too few.
- const pos=p=>(p[0]=='f'?4:0)+numOf(p),T=srcParts.filter(p=>familyOf(p)=='tom').sort((a,b)=>pos(a)-pos(b)),U=have.filter(p=>familyOf(p)=='tom').sort((a,b)=>pos(a)-pos(b));
+ const pos=p=>{const n=numOf(p);return p[0]=='f'?4+n:n>4?4+(n-4)/8:n},T=srcParts.filter(p=>familyOf(p)=='tom').sort((a,b)=>pos(a)-pos(b)),U=have.filter(p=>familyOf(p)=='tom').sort((a,b)=>pos(a)-pos(b));
  if(T.length&&U.length){const INF=1e9,cost=(s,t)=>to[s]?(s==t?0:INF):2*Math.abs(pos(s)-pos(t))+(s[0]!=t[0]?1:0),best=[],from=[];
   T.forEach((s,i)=>{best.push([]);from.push([]);U.forEach((t,j)=>{let b=i?INF*9:0,f=0;if(i)for(let k=0;k<=j;k++){const c=best[i-1][k]+(k==j?6:0);if(c<b){b=c;f=k}}best[i][j]=b+cost(s,t);from[i][j]=f})});
   let j=0,n=T.length-1;U.forEach((_,k)=>{if(best[n][k]<best[n][j])j=k});for(let i=n;i>=0;i--){to[T[i]]=U[j];j=from[i][j]}}
@@ -260,17 +279,17 @@ function mergePlan(ids,has){
    let b=c[0];for(const q of c){const d=(load[q]||0)-(load[b]||0);if(d<0||!d&&Math.abs(numOf(q)-numOf(p))<Math.abs(numOf(b)-numOf(p)))b=q}
    to[p]=b;load[b]=(load[b]||0)+1;break}}
  const any=q=>{const a=partById(q).arts.find(a=>a.id!='choke'&&!FOOT.includes(a.id)&&has.has(q+':'+a.id));return a?q+':'+a.id:''};
- const hat=a=>{const s=hatSpot(a);let b='',bc=1e9;if(!s)return'';for(const x of partById('hihat').arts){if(x.id=='foot-splash'||!has.has('hihat:'+x.id))continue;const t=hatSpot(x.id);if(!t)continue;
-   const c=Math.abs(s.v-t.v)+(!!s.open!=!!t.open?300:0)+(s.z==t.z?0:s.z&&t.z?50:t.z=='tip'?21:20);if(c<bc){bc=c;b='hihat:'+x.id}}return b};
+ const hat=(a,q)=>{const s=hatSpot(a);let b='',bc=1e9;if(!s)return'';for(const x of partById(q).arts){if(x.id=='foot-splash'||!has.has(q+':'+x.id))continue;const t=hatSpot(x.id);if(!t)continue;
+   const c=Math.abs(s.v-t.v)+(!!s.open!=!!t.open?300:0)+(s.z==t.z?0:s.z&&t.z?50:t.z=='tip'?21:20);if(c<bc){bc=c;b=q+':'+x.id}}return b};
  const one=id=>{if(has.has(id))return id;const[p,a]=splitId(id),P=partById(p);if(!P)return'';
   // Muting a cymbal only makes sense on the cymbal that was hit, so without a mute sound there it stays silent.
   if(a=='choke'){const q=to[p]||'';return q&&!q.includes(':')&&has.has(q+':choke')?q+':choke':''}
-  if(p=='hihat'&&FOOT.includes(a)){if(a=='foot-splash'){const h=hat(a);if(h&&hatSpot(splitId(h)[1]).open)return h;if(has.has('hihat:pedal'))return'hihat:pedal'}
+  if(p=='hihat'&&FOOT.includes(a)){if(a=='foot-splash'){const h=hat(a,'hihat');if(h&&hatSpot(splitId(h)[1]).open)return h;if(has.has('hihat:pedal'))return'hihat:pedal'}
    for(const x of['tight-tip','closed-tip','tight-edge','closed-edge'])if(has.has('hihat:'+x))return'hihat:'+x;return''}
   let q=to[p];if(q&&q.includes(':'))return q;
   if(!q){for(const x of bfs(p,y=>(partById(y)||{}).fb))if(kitHas(x)){q=x;break}if(!q)return''}
-  if(p=='hihat'&&q=='hihat'){const h=hat(a);if(h)return h}
-  if(p=='hihat'&&q=='ride'){const x=hatSpot(a);return has.has('ride:edge')&&x&&x.open?'ride:edge':any(q)}
+  if(familyOf(p)=='hihat'&&familyOf(q)=='hihat'){const h=hat(a,q);if(h)return h}
+  if(familyOf(p)=='hihat'&&q=='ride'){const x=hatSpot(a);return has.has('ride:edge')&&x&&x.open?'ride:edge':any(q)}
   const Q=partById(q),def=Q.arts.some(x=>x.id==a)?Q:P;
   for(const x of bfs(a,y=>(def.arts.find(z=>z.id==y)||{}).fb))if(x!='choke'&&has.has(q+':'+x))return q+':'+x;
   return any(q)};
@@ -285,38 +304,51 @@ function suggest(name){
  const num=re=>{const m=s.match(re);return m?+m[1]:null};
  let part=null;
  if(/ (kick|bass drum|bd|kik) /.test(s))part='kick';
+ else if(/ aux (hi ?)?hat /.test(s))part='aux-hat-'+(num(/ hat (\d)/)??1);
  else if(/ (hi ?hat|hh|hat) /.test(s))part='hihat';
- else if(/ (snare|sd) /.test(s))part='snare';
+ else if(/ (snare|sd) /.test(s))part=/ snare 2 /.test(s)?'snare-2':'snare';
  else if(/ (side ?stick|cross ?stick) /.test(s)&&!/ tom /.test(s))part='snare';
  else if(/ toms? /.test(s)){const n=num(/ toms? (\d)/)??num(/ (\d) /)??1;part=(/ (floor|low) /.test(s)?'floor-tom-':'tom-rack-')+n}
- else if(/ ride /.test(s))part='ride';
+ else if(/ ride /.test(s))part=/ ride 2 /.test(s)?'ride-2':'ride';
  else if(/ china /.test(s))part='china-'+(num(/ china (\d)/)??1);
  else if(/ splash /.test(s))part='splash-'+(num(/ splash (\d)/)??1);
  else if(/ stack /.test(s))part='stack-'+(num(/ stack (\d)/)??1);
  else if(/ crash /.test(s)&&!/ cymbal \d /.test(s))part='crash-'+(num(/ crash (\d)/)??1);
  else if(/ cymbal \d /.test(s)&&partById('crash-'+num(/ cymbal (\d)/)))part='crash-'+num(/ cymbal (\d)/);
  else if(/ cow ?bell /.test(s))part='cowbell';
+ else if(/ bell \d /.test(s))part='bell-'+num(/ bell (\d)/);
+ else if(/ (hand )?claps? /.test(s))part='clap';
+ else if(/ (sticks|stick click) /.test(s))part='sticks';
+ else if(/ claves? /.test(s))part='claves';
+ else if(/ (conga|bongo|timbale|agogo|wood ?block)s? /.test(s))part=s.match(/ (conga|bongo|timbale|agogo|wood ?block)s? /)[1].replace(' ','')+(/ (low|lo) /.test(s)?'-2':'-1');
+ else if(/ (triangle|cuica|guiro|whistle) /.test(s))part=s.match(/ (triangle|cuica|guiro|whistle) /)[1];
+ else if(/ vibra ?slap /.test(s))part='vibraslap';
+ else if(/^ percussion $/.test(s))part='percussion';
  else if(/ tamb(ourine)? /.test(s))part='tambourine';
  else if(/ shakers? /.test(s))part='shaker';
  else if(/ one ?shot /.test(s))part='one-shot';
  else if(/ (closed|tight|pedal|open) /.test(s))part='hihat';
  const P=part&&partById(part);if(!P)return '';
  const t=re=>re.test(s);let art,lv;
- if(part=='hihat')art=t(/ (tip|edge) trigger /)?(t(/ tip /)?'tip-trigger':'edge-trigger'):t(/ (pedal open|foot splash|splash) /)?'foot-splash':t(/ (pedal|foot) /)?'pedal':t(/ tight /)?(t(/ (edge|shaft) /)?'tight-edge':'tight-tip'):t(/ closed /)?(t(/ (edge|shaft) /)?'closed-edge':'closed-tip'):t(/ open /)&&(lv=s.match(/ open (?:(edge|tip) )?([0-5]) (?:(edge|tip) )?/))?(lv[1]||lv[3]?`open-${lv[1]||lv[3]}-${lv[2]}`:+lv[2]?'open-'+lv[2]:'half-open'):t(/ (half|quarter) /)?'half-open':t(/ open /)?'open':'closed-tip';
- else if(part=='snare')art=t(/ zone trigger /)?'zone-trigger':t(/ rim only /)?'rim-only':t(/ rim ?shot /)?'rimshot':t(/ (side ?stick|cross ?stick) /)?'sidestick':t(/ flam /)?'flam':t(/ ruff /)?'ruff':t(/ edge /)?'edge':'center';
+ if(part=='kick')art=t(/ (left|l) /)?'left':t(/ alt /)?'alt':'hit';
+ else if(familyOf(part)=='hihat')art=t(/ (cc|trigger) /)&&!t(/ (tip|edge) trigger /)?(t(/ tip /)?'tip-trigger':t(/ edge /)?'edge-trigger':t(/ bell /)?'bell-trigger':'trigger'):t(/ loose /)?'open-'+(t(/ tip /)?'tip-':t(/ edge /)?'edge-':t(/ bell /)?'bell-':'')+'0':t(/ bell /)&&t(/ (tight|closed) /)?(t(/ tight /)?'tight-bell':'closed-bell'):t(/ (tip|edge) trigger /)?(t(/ tip /)?'tip-trigger':'edge-trigger'):t(/ (pedal open|foot splash|splash) /)?'foot-splash':t(/ (pedal|foot) /)?'pedal':t(/ tight /)?(t(/ (edge|shaft) /)?'tight-edge':'tight-tip'):t(/ closed /)?(t(/ (edge|shaft) /)?'closed-edge':'closed-tip'):t(/ open /)&&(lv=s.match(/ open (?:(edge|tip|bell) )?([0-6]) (?:(edge|tip|bell) )?/))?(lv[1]||lv[3]?`open-${lv[1]||lv[3]}-${lv[2]}`:+lv[2]?'open-'+lv[2]:'half-open'):t(/ (half|quarter) /)?'half-open':t(/ open /)?'open':'closed-tip';
+ else if(/^snare/.test(part))art=t(/ off /)?'off':t(/ ghost /)?'ghost':t(/ zone trigger /)?'zone-trigger':t(/ rim only /)?'rim-only':t(/ rim ?shot /)?'rimshot':t(/ (side ?stick|cross ?stick) /)?'sidestick':t(/ flam /)?'flam':t(/ ruff /)?'ruff':t(/ edge /)?'edge':'center';
  else if(/tom/.test(part))art=t(/ rim only /)?'rim-only':t(/ (rim ?shot|rim) /)?'rimshot':'center';
- else if(part=='ride')art=t(/ bell /)?'bell':t(/ (choke|mute|muted|grab|stop) /)?'choke':t(/ (edge|crash) /)?'edge':'bow';
- else if(P.group=='Cymbals')art=t(/ (choke|mute|muted|grab|stop) /)?'choke':t(/ bow /)?'bow':'hit';
+ else if(/^ride/.test(part))art=t(/ bell /)?(t(/ bell tip /)?'bell-tip':'bell'):t(/ (choke|mute|muted|grab|stop) /)?'choke':t(/ (edge|crash) /)?'edge':'bow';
+ else if(P.group=='Cymbals')art=t(/ (choke|mute|muted|grab|stop) /)?'choke':t(/ bell /)&&!/^bell/.test(part)?(t(/ bell tip /)?'bell-tip':'bell'):t(/ bow /)?'bow':'hit';
+ else if(/^(conga|bongo|timbale|agogo|woodblock|triangle|cuica)/.test(part))art=t(/ (mute|muted) /)?'mute':'hit';
+ else if(part=='guiro'||part=='whistle')art=t(/ short /)?'short':t(/ long /)?'long':'hit';
  if(!art||!P.arts.some(a=>a.id==art))art=P.arts[0].id;
  return part+':'+art;
 }
 // True when the name says outright which drum it is: every word is understood, so there is nothing to ask the person.
-const ANYWORD='hit|main|center|centre|normal|default|standard|immediate|alias',CYMWORD='cymbal|bow|tip|edge|crash|choke|mute|muted|grab|stop|1';
-const KNOWN=[[/^kick/,'kick|bass|drum|bd|kik|left|right|l|r|alt|1|2'],[/^snare/,'snare|sd|drum|side|stick|sidestick|cross|crossstick|rimshot|flam|ruff|edge|zone|trigger|left|right|1'],[/^hihat/,'hi|hat|hihat|hh|closed|tight|open|pedal|foot|tip|edge|shaft|half|quarter|splash|max|trigger|[0-5]'],
- [/tom/,'tom|toms|rack|floor|rimshot'],[/^ride/,'ride|bell|'+CYMWORD],[/^china/,'china|'+CYMWORD],[/^splash/,'splash|'+CYMWORD],[/^stack/,'stack|'+CYMWORD],[/^crash/,CYMWORD],[/^cowbell/,'cow|bell|cowbell'],[/^tambourine/,'tamb|tambourine|shake'],[/^shaker/,'shaker|shakers|shake'],[/^one-shot/,'one|shot|oneshot']];
-function sure(name){const id=suggest(name);if(!id)return false;
+const ANYWORD='hit|main|center|centre|normal|default|standard|immediate|alias',CYMWORD='cymbal|bell|bow|tip|edge|crash|choke|mute|muted|grab|stop|1';
+const KNOWN=[[/^kick/,'kick|bass|drum|bd|kik|left|right|l|r|alt|1|2'],[/^snare/,'snare|sd|drum|side|stick|sidestick|cross|crossstick|rimshot|flam|ruff|edge|ghost|note|zone|trigger|left|right|1'],[/^(hihat|aux)/,'aux|cc|loose|bell|hi|hat|hihat|hh|closed|tight|open|pedal|foot|tip|edge|shaft|half|quarter|splash|max|trigger|[0-6]'],
+ [/tom/,'tom|toms|rack|floor|rimshot'],[/^ride/,'ride|bell|'+CYMWORD],[/^china/,'china|'+CYMWORD],[/^splash/,'splash|'+CYMWORD],[/^stack/,'stack|'+CYMWORD],[/^crash/,CYMWORD],[/^cowbell/,'cow|bell|cowbell'],[/^tambourine/,'tamb|tambourine|shake'],[/^shaker/,'shaker|shakers|shake'],[/^one-shot/,'one|shot|oneshot'],[/^bell/,'bell|choke|mute|muted'],[/^clap/,'hand|clap|claps'],[/^sticks/,'sticks|stick|click'],[/^claves/,'clave|claves'],
+ [/^(conga|bongo|timbale|agogo|woodblock)/,'high|hi|low|lo|open|mute|muted|congas?|bongos?|timbales?|agogos?|wood|blocks?|woodblocks?'],[/^(triangle|cuica|guiro|whistle|vibraslap|percussion)/,'percussion|triangle|cuica|guiro|whistle|vibraslap|vibra|slap|open|mute|muted|short|long']];
+function sure(name){const id=suggest(name);if(!id||/^snare-2/.test(id))return false; // "Snare 2" can be a second drum or a second sound
  const part=id.split(':')[0],own=(part.match(/\d$/)||[])[0],s=plainName(name).replace(/ rim (only|shot) /,' rimshot ');
- if(part=='hihat'&&(!/ (hi ?hat|hh|hat) /.test(s)||!/ (closed|tight|open|pedal|foot|half|quarter|trigger) /.test(s)))return false;
+ if(/^(hihat|aux)/.test(part)&&(!/ (hi ?hat|hh|hat) /.test(s)||!/ (cc|loose|closed|tight|open|pedal|foot|half|quarter|trigger) /.test(s)))return false;
  // "Tom" alone doesn't say which tom. A number has to be the drum's own number.
  if(/^tom/.test(part)&&!/ \d /.test(s))return false;
  const re=new RegExp('^('+ANYWORD+'|'+KNOWN.find(k=>k[0].test(part))[1]+(own?'|'+own:'')+')$');
@@ -326,25 +358,31 @@ function named(name){const std=suggest(name);return{std,sug:!!std&&!sure(name)}}
 // Sounds the standard names have no drum for. Nothing to pick, so don't ask.
 function noDrum(name){return !suggest(name)&&/ ((hand )?claps?|(low |high |hi |mute |open )*(congas?|bongos?|timbales?|agogos?)|cabasa|maracas?|(short |long )?(whistle|guiro)|claves?|(low |high |hi )*wood ?blocks?|(mute |open )*(cuica|triangle)|vibra ?slap|sticks|stick click|metronome( click| bell)?) /.test(plainName(name))}
 if(!S.kits.length){
- S.kits.push({id:uid(),name:'EZdrummer 3 Main Room',vendor:'Toontrack',rows:fromPreset(EZ3)});
- S.kits.push({id:uid(),name:'GGD One Kit Wonder: Metal',vendor:'GetGood Drums',rows:fromPreset(GGD)});
+ S.kits.push({id:'ez',name:'EZdrummer 3 Main Room',vendor:'Toontrack',rows:fromPreset(EZ3)});
+ S.kits.push({id:'ggd',name:'GGD One Kit Wonder: Metal',vendor:'GetGood Drums',rows:fromPreset(GGD)});
  S.sel=S.src=S.kits[0].id;S.tgt=S.kits[1].id;
 }
 // Brings maps saved by earlier versions up to date: the open hi-hat levels, names that no longer need checking, and the built-in maps' grouped notes.
 function upgradeStd(ps){for(const D of defStd()){const P=ps.find(p=>p.id==D.id);if(!P){ps.push(D);continue}
-  D.arts.forEach((a,i)=>{if(P.arts.some(x=>x.id==a.id))return;const j=i?P.arts.findIndex(x=>x.id==D.arts[i-1].id):-1;P.arts.splice(i&&j<0?P.arts.length:j+1,0,a)});
-  if(D.id=='snare')for(const a of P.arts)if((a.id=='rim-only'||a.id=='sidestick')&&!a.fb.includes('center'))a.fb.push('center')}return ps}
+  D.arts.forEach((a,i)=>{const have=P.arts.find(x=>x.id==a.id);if(have){have.fb=[...new Set([...a.fb,...have.fb])];return}const j=i?P.arts.findIndex(x=>x.id==D.arts[i-1].id):-1;P.arts.splice(i&&j<0?P.arts.length:j+1,0,a)});
+  if(D.id=='snare')for(const a of P.arts)if((a.id=='rim-only'||a.id=='sidestick')&&!a.fb.includes('center'))a.fb.push('center')}
+ const at=new Map(defStd().map((p,i)=>[p.id,i]));return ps.sort((a,b)=>(at.get(a.id)??999)-(at.get(b.id)??999))}
 // Labels the built-in maps used at first.
-const OLDLABEL=/^(Bow Tip|Muted Hit|Shake Hit Immediate|Open Edge 0-1|Pedal Closed|Pedal Open|(kick|snare|hihat|tom\d|ride|crash\d) (Hit|Sidestick|Rim|Bow|Edge|Bell|Choke))$/;
+const OLDLABEL=/^(Bow Tip|Muted Hit|Shake Hit Immediate|Open Edge 0-1|Pedal Closed|Pedal Open|Pedal|Open \d|(kick|snare|hihat|tom\d|ride|crash\d) (Hit|Sidestick|Rim|Bow|Edge|Bell|Choke))$/;
 function upgradeKit(k){const P=k.name=='EZdrummer 3 Main Room'?EZ3:k.name=='GGD One Kit Wonder: Metal'?GGD:'',own=P?fromPreset(P):[];
  if(k.rows.some(r=>/^Extra note grouped with /.test(r.name)))k.rows=k.rows.flatMap(r=>{if(!P||!/^Extra note grouped with | \/ /.test(r.name))return[r];const n=own.find(x=>x.note==r.note);return n?[{...n,main:r.main}]:[]});
  // A built-in map that was never edited gets the notes it lacked.
  if(P&&k.rows.length&&k.rows.every(r=>own.some(x=>x.note==r.note&&x.name==r.name)||OLDLABEL.test(r.name)&&own.some(x=>x.note==r.note)))k.rows=own;
  // A name that says more than the drum picked before, such as Open Tip 4 or Crash 3 Bow Tip.
- for(const r of k.rows){const s=suggest(r.name);if(s&&sure(r.name)&&(!r.std||/^hihat:(open|half-open)$/.test(r.std)&&/^hihat:open-/.test(s)||/^(crash|china|splash|stack)-\d:hit$/.test(r.std)&&s==r.std.replace('hit','bow'))){r.std=s;r.sug=r.main=false}
+ for(const r of k.rows){const s=suggest(r.name);if(s&&sure(r.name)&&(!r.std||/^hihat:(open|half-open)$/.test(r.std)&&/^hihat:open-/.test(s)||/^(crash|china|splash|stack)-\d:hit$/.test(r.std)&&s==r.std.replace('hit','bow')||r.std=='kick:hit')){r.std=s;r.sug=r.main=false}
   if(r.sug&&r.std==s&&sure(r.name))r.sug=false}
  const seen=new Set();for(const r of k.rows)if(r.main){if(seen.has(r.std))r.main=false;seen.add(r.std)}return k}
-if(S.names!=4){upgradeStd(S.std);S.kits.forEach(upgradeKit);S.names=4;save()} // once per browser, after the names were extended
+if(S.names!=7){upgradeStd(S.std);S.kits.forEach(upgradeKit);S.names=7;save()} // once per browser, after the names were extended
+// The maps in maps.js. Any already here, by ID or name, are left alone.
+function missingMaps(){if(typeof DRUM_MAPS=='undefined')return[];const ids=new Set(S.kits.map(k=>k.id)),names=new Set(S.kits.map(k=>k.name.toLowerCase()));
+ return DRUM_MAPS.filter(k=>!ids.has(k.id)&&!names.has(k.name.toLowerCase()))}
+function addMaps(){for(const k of missingMaps())S.kits.push({id:k.id,name:k.name,vendor:k.vendor,rows:k.rows.map(([note,name,std,main])=>({note,name,std,main:!!main,sug:false}))})}
+if(typeof DRUM_MAPS!='undefined'&&S.maps!=1){addMaps();S.maps=1;save()} // once per browser, so a deleted map stays deleted
 // ---------- Reading note lists ----------
 // Lists come from manuals, spreadsheets and PDFs, so the note can be before or after the name, as a number, a name like C1, or both.
 const isNum=w=>/^\d{1,3}$/.test(w)&&+w<=127,isNN=w=>/^[A-Ga-g][#b♯♭]?-?\d$/.test(w),isNoteWord=w=>isNum(w)||isNN(w);
@@ -587,7 +625,7 @@ function stdOptions(){return [...new Set(S.std.map(p=>p.group))].map(g=>`<optgro
 
 function kitView(){
  const list=S.kits.map(x=>`<li class="${x.id==S.sel?'on':''}" data-sel="${x.id}">${esc(x.name)}<small>${esc(x.vendor)} · ${x.rows.length} notes</small></li>`).join('');
- const side=`<div><ul class="kl">${list}</ul><div class="row"><button class="b p" data-act="newkit">New kit</button><button class="b" data-act="open">Import kit file</button><button class="b" data-tab="shared">Browse shared maps</button><button class="b" data-act="ez3">Add EZdrummer 3</button><button class="b" data-act="ggd">Add GGD Metal</button></div></div>`;
+ const side=`<div><ul class="kl">${list}</ul><div class="row"><button class="b p" data-act="newkit">New kit</button><button class="b" data-act="open">Import kit file</button><button class="b" data-tab="shared">Browse shared maps</button><button class="b" data-act="ez3">Add EZdrummer 3</button><button class="b" data-act="ggd">Add GGD Metal</button>${missingMaps().length?`<button class="b" data-act="allmaps">Bring back built-in maps (${missingMaps().length})</button>`:''}</div></div>`;
  const k=kit(S.sel)||S.kits[0];
  if(!k)return `<div class="lay">${side}<p class="note">No kits yet. Make a new one, import a kit file, or add one of the presets.</p></div>`;
  S.sel=k.id;
@@ -633,7 +671,7 @@ function mergeView(){
  if(S.kits.length<2)return `<p class="note">Add at least two kits to check a merge.</p>`;
  const src=kit(S.src)||S.kits[0],tgt=kit(S.tgt)||S.kits.find(k=>k!=src);
  S.src=src.id;S.tgt=tgt.id;
- const sel=(id,cur)=>`<select id="${id}">${S.kits.map(k=>`<option value="${k.id}" ${k.id==cur?'selected':''}>${esc(k.name)}</option>`).join('')}</select>`;
+ const sel=(id,cur)=>`<select id="${id}">${byName().map(k=>`<option value="${k.id}" ${k.id==cur?'selected':''}>${esc(k.name)}</option>`).join('')}</select>`;
  const{has,items,used}=mergeCalc(src,tgt);
  const c={exact:0,fallback:0,chosen:0,silent:0,none:0};items.forEach(x=>c[x.res.how]++);
  const unnamed=src.rows.filter(r=>!r.std).length;
@@ -665,9 +703,10 @@ let later=new Set(),undo=[];  // Check step: rows skipped for now, and earlier s
 const goTo=tab=>{S.tab=tab;save();render();scrollTo(0,0);const h=$('#app h2');if(h)h.focus()};
 const startMap=(id,step)=>{later=new Set();undo=[];S.mk={id:id||null,step:step||1,way:id?'drums':''};if(id)S.sel=id;goTo('make')};
 
+const byName=()=>[...S.kits].sort((a,b)=>a.name.localeCompare(b.name));
 function homeView(){
- const mine=[...S.kits].reverse().map(k=>{const c=toCheck(k).length;
-  return `<article class="map"><div><h3>${esc(k.name)}</h3><div class="mut">${esc(k.vendor)}</div></div><p class="mut">${plural(k.rows.length,'note')}${c?` · <span class="warn">${c} to check</span>`:''}</p>
+ const many=S.kits.length>12,mine=(many?byName():[...S.kits].reverse()).map(k=>{const c=toCheck(k).length;
+  return `<article class="map" data-find="${esc((k.name+' '+k.vendor).toLowerCase())}"><div><h3>${esc(k.name)}</h3><div class="mut">${esc(k.vendor)}</div></div><p class="mut">${plural(k.rows.length,'note')}${c?` · <span class="warn">${c} to check</span>`:''}</p>
   <div class="row"><button class="b" data-act="openmap" data-p="${k.id}">Open</button><button class="b" data-act="sharemap" data-p="${k.id}">Share</button>${armBtn('rmkit|'+k.id,'Delete','Confirm delete',`data-p="${k.id}"`)}</div></article>`}).join('');
  return `${flash?`<p class="note" role="status">${flash}</p>`:''}<h2 tabindex="-1">What do you want to do?</h2>
  <p class="lead">Every drum plugin puts its sounds on different notes, so a groove made for one can play the wrong drums on another. A <b>map</b> says which note plays which drum in your plugin.</p>
@@ -675,7 +714,7 @@ function homeView(){
  <button class="pick" data-tab="shared"><b>Find a map</b><span>See if someone has already made one for your plugin.</span></button>
  <button class="pick" data-act="newmap"><b>Make a map</b><span>Go step by step, then share it with everyone. No account needed.</span></button>
  <button class="pick" data-tab="match"><b>Compare two plugins</b><span>See what will play, and what's missing, when a groove moves from one to the other.</span></button></div>
- <h3>Your maps</h3>${mine?`<div class="maps">${mine}</div>`:'<p class="mut">None yet. Find one or make one.</p>'}
+ <h3>Your maps${many?` (${S.kits.length})`:''}</h3>${many?'<input type="search" id="findmine" placeholder="Search your maps" aria-label="Search your maps" autocomplete="off">':''}${mine?`<div class="maps">${mine}</div>`:'<p class="mut">None yet. Find one or make one.</p>'}
  <p class="mut">Your maps are saved in this browser only. The maps are for Midi Detour, a drum plugin that is still being tested.</p>`}
 
 function makeView(){
@@ -759,7 +798,7 @@ function stepShare(k){const c=toCheck(k).length,n=new Set(k.rows.map(r=>r.std).f
 function matchView(){
  if(S.kits.length<2)return `<h2 tabindex="-1">Compare two plugins</h2><p>You need two maps for this. You have ${S.kits.length}.</p><div class="row"><button class="b p" data-tab="shared">Find a map</button><button class="b" data-act="newmap">Make a map</button></div>`;
  const src=kit(S.src)||S.kits[0],tgt=kit(S.tgt)&&kit(S.tgt)!=src?kit(S.tgt):S.kits.find(k=>k!=src);S.src=src.id;S.tgt=tgt.id;
- const sel=(id,cur)=>`<select id="${id}">${S.kits.map(k=>`<option value="${k.id}" ${k.id==cur?'selected':''}>${esc(k.name)}</option>`).join('')}</select>`;
+ const sel=(id,cur)=>`<select id="${id}">${byName().map(k=>`<option value="${k.id}" ${k.id==cur?'selected':''}>${esc(k.name)}</option>`).join('')}</select>`;
  const{has,items}=mergeCalc(src,tgt),order=stdList().map(x=>x.id),opts=[...has].filter(x=>order.includes(x)).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(x=>`<option value="${x}">${esc(drumLabel(x))}</option>`).join('');
  const pick=x=>`<select data-ovr="${x.id}" aria-label="What to play for ${esc(drumLabel(x.id))}"><option value="">Automatic</option><option value="-" ${x.o=='-'?'selected':''}>Nothing</option>${x.o&&x.o!='-'?opts.replace(`value="${x.o}"`,`value="${x.o}" selected`):opts}</select>`;
  const line=(x,t,p)=>`<li><b>${esc(drumLabel(x.id))}</b><span>${t}</span>${p?pick(x):''}</li>`;
@@ -956,6 +995,7 @@ document.addEventListener('click',e=>{
   case 'ckagain':later=new Set();return nextCheck();
   case 'ckundo':{const u=undo.pop(),m=u&&kit(u.id);if(m){m.rows=JSON.parse(u.rows);later=new Set(u.later.map(x=>m.rows[x]))}return nextCheck()}
   case 'newkit':{const n={id:uid(),name:'New kit',vendor:'',rows:[]};S.kits.push(n);S.sel=n.id;save();render();return pasteDlg(n)}
+  case 'allmaps':addMaps();break;
   case 'ez3':case 'ggd':{const n=a=='ez3'?{name:'EZdrummer 3 Main Room',vendor:'Toontrack',rows:fromPreset(EZ3)}:{name:'GGD One Kit Wonder: Metal',vendor:'GetGood Drums',rows:fromPreset(GGD)};n.id=uid();S.kits.push(n);S.sel=n.id;break}
   case 'dup':{const n=JSON.parse(JSON.stringify(k));n.id=uid();n.name+=' copy';S.kits.push(n);S.sel=n.id;break}
   case 'delkit':S.kits=S.kits.filter(x=>x!=k);S.sel=(S.kits[0]||{}).id;break;
@@ -994,6 +1034,7 @@ document.addEventListener('click',e=>{
  save();render();
 });
 document.addEventListener('input',e=>{
+ if(e.target.id=='findmine'){const w=e.target.value.toLowerCase().split(/\s+/);for(const c of document.querySelectorAll('[data-find]'))c.hidden=!w.every(x=>c.dataset.find.includes(x));return}
  const t=e.target,k=kit(S.sel),d=t.dataset;
  if(t.id=='mq')return findMaps(t.value);if(t.id=='mkta')return countList();
  if(d.rnote!=null){const v=Math.max(0,Math.min(127,+t.value||0));k.rows[+d.rnote].note=v;const c=document.getElementById('nn'+d.rnote);if(c)c.textContent=nname(v)}

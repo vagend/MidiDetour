@@ -9,6 +9,8 @@ MidiDetourEditor::MidiDetourEditor (MidiDetourProcessor& p) : AudioProcessorEdit
 {
     addAndMakeVisible (loadButton);
     loadButton.onClick = [this] { loadFile(); };
+    addAndMakeVisible (builtInButton);
+    builtInButton.onClick = [this] { proc.loadBuiltInMaps(); };
 
     for (auto* l : { &status, &activity, &srcLabel, &tgtLabel })
     {
@@ -46,7 +48,11 @@ void MidiDetourEditor::fillKitBox (juce::ComboBox& box, const juce::String& sele
     box.clear (juce::dontSendNotification);
     if (withDefault) box.addItem ("Same as Plays on", 1000);
     auto& kits = proc.getProject().kits;
-    for (size_t i = 0; i < kits.size(); ++i)
+    std::vector<size_t> order;
+    for (size_t i = 0; i < kits.size(); ++i) order.push_back (i);
+    std::sort (order.begin(), order.end(), [&kits] (size_t a, size_t b)
+               { return juce::String (kits[a].name).compareNatural (juce::String (kits[b].name)) < 0; });
+    for (auto i : order)
     {
         box.addItem (kits[i].name, (int) i + 1);
         if (selected == juce::String (kits[i].id)) box.setSelectedId ((int) i + 1, juce::dontSendNotification);
@@ -57,8 +63,7 @@ void MidiDetourEditor::fillKitBox (juce::ComboBox& box, const juce::String& sele
 void MidiDetourEditor::refresh()
 {
     auto& pr = proc.getProject();
-    status.setText (pr.kits.empty() ? "No project loaded. Save one from the Drum Name Assistant, then load it here."
-                                    : "Project kits: " + proc.getProjectName(),
+    status.setText ((proc.usesBuiltInMaps() ? "Built-in maps: " : "Loaded project: ") + proc.getProjectName(),
                     juce::dontSendNotification);
 
     fillKitBox (srcBox, proc.getSource(), false);
@@ -130,6 +135,8 @@ void MidiDetourEditor::paint (juce::Graphics& g)
 void MidiDetourEditor::resized()
 {
     loadButton.setBounds (getWidth() - 156, 12, 140, 26);
+    builtInButton.setBounds (getWidth() - 306, 12, 142, 26);
+    builtInButton.setEnabled (! proc.usesBuiltInMaps());
     status.setBounds (16, 50, getWidth() - 32, 22);
     srcLabel.setBounds (16, 80, 130, 24);
     srcBox.setBounds (150, 80, 260, 24);

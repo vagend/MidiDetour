@@ -21,31 +21,37 @@ The merge in section 2 goes further than the last column, which it uses only for
 
 | Drum ID | Articulations | If drum missing, use |
 |---|---|---|
-| kick | hit | — |
-| snare | center, edge, rimshot, rim-only, sidestick, flam, ruff, zone-trigger | — |
-| hihat | closed-tip, closed-edge, tight-tip, tight-edge, half-open, open, open-1 … open-5, open-tip-0 … open-tip-5, open-edge-0 … open-edge-5, pedal, foot-splash, tip-trigger, edge-trigger | — |
-| tom-rack-1 … tom-rack-4 | center, rimshot, rim-only | the next lower rack tom, then the next one down |
-| floor-tom-1 … floor-tom-3 | center, rimshot, rim-only | the next lower floor tom, then the next one down |
-| ride | bow, edge, bell, choke | — |
-| crash-1 … crash-4 | hit, bow, choke | the next lower crash, then the next one down |
-| china-1, china-2 | hit, bow, choke | china-2 → china-1 |
-| splash-1, splash-2 | hit, bow, choke | splash-2 → splash-1 |
-| stack-1 | hit, bow, choke | china-1 |
-| cowbell, tambourine, shaker, one-shot | hit | — |
+| kick | hit, left, alt | — |
+| snare, snare-2 | center, edge, ghost, rimshot, rim-only, sidestick, flam, ruff, off (snares off), zone-trigger | snare-2 → snare |
+| hihat | closed-tip, closed-edge, closed-bell, tight-tip, tight-edge, tight-bell, half-open, open, open-0 … open-6, open-tip-0 … open-tip-6, open-edge-0 … open-edge-6, open-bell-0 … open-bell-6, pedal, foot-splash, trigger, tip-trigger, edge-trigger, bell-trigger | — |
+| aux-hat-1, aux-hat-2 | the same, without pedal and foot-splash | hihat |
+| tom-rack-1 … tom-rack-8 | center, rimshot, rim-only | the next lower rack tom, then the next one down |
+| floor-tom-1 … floor-tom-4 | center, rimshot, rim-only | the next lower floor tom, then the next one down |
+| ride, ride-2 | bow, bow-shank, edge, bell, bell-tip, choke | ride-2 → ride |
+| crash-1 … crash-6 | hit, bow, bow-shank, edge, bell, bell-tip, choke | the next lower crash, then the next one down |
+| china-1 … china-3 | hit, bow, bow-shank, edge, bell, bell-tip, choke | the next lower china, then the next one down |
+| splash-1 … splash-3 | hit, bow, bow-shank, edge, bell, bell-tip, choke | the next lower splash, then the next one down |
+| stack-1 … stack-4 | hit, bow, bow-shank, edge, bell, bell-tip, choke | the next lower stack; stack-1 → china-1 |
+| bell-1, bell-2 | hit, choke | bell-2 → bell-1 |
+| cowbell, tambourine, shaker, one-shot, clap, sticks, claves, vibraslap, percussion | hit | — |
+| conga, bongo, timbale, agogo, woodblock, each -1 (high) and -2 (low) | hit, mute | the other one of the pair |
+| triangle, cuica | hit, mute | — |
+| guiro, whistle | hit, short, long | — |
 
 Articulation fallbacks (within the same drum):
 - snare: edge, rimshot, flam and ruff → center. rim-only → sidestick, then rimshot, then center. sidestick → rim-only, then rimshot, then center.
 - hihat: closed-edge → closed-tip. tight-tip → closed-tip. tight-edge → closed-edge, then tight-tip, then closed-tip. half-open → open, then closed-edge. open → half-open. foot-splash → open, then pedal. pedal has no fallback.
 - toms: rimshot → center. rim-only → rimshot, then center.
 - ride: edge and bell → bow. choke has no fallback.
-- hi-hat levels: 0 is barely open and 5 is fully open. `open-3` is for plugins that don't tell tip and edge apart. Their `fb` is open, but the merge goes by openness (section 2).
+- hi-hat levels: 0 is barely open ("loose") and 5 or 6 is fully open. `open-3` is for plugins that don't tell tip and edge apart. Their `fb` is open, but the merge goes by openness (section 2).
 - cymbal choke has no fallback, so it stays silent rather than crashing.
 
 ### One map per kit
 
 A map describes one kit completely and never mentions another. Name every note the plugin has with its own articulation, even when the kits at hand can't play it: merging two articulations in a map loses them for every other kit. Fitting one kit to another happens only in section 2, when two maps are paired, and changes neither map.
 
-- `tip-trigger` and `edge-trigger` are hi-hat hits whose openness follows the pedal controller. `zone-trigger` is a snare hit placed by a controller.
+- `bow` is a hit with the tip of the stick. `bow-shank` is for plugins that also have a separate hit with the side of the stick.
+- `trigger`, `tip-trigger`, `edge-trigger` and `bell-trigger` are hi-hat hits whose openness follows the pedal controller. `zone-trigger` is a snare hit placed by a controller.
 
 ## 2. The smart merge
 
@@ -56,8 +62,9 @@ Decides what every name in one kit plays on another, looking at both kits togeth
 2. **Same drum:** a drum both kits have stays itself. Only the articulation changes (step 4).
 3. **Missing drum:** pick one for the whole drum, so all its articulations go to the same place.
    - **Toms** keep their order from high to low (rack 1-4, then floor 1-3). Each missing tom goes to the nearest one. A tom is shared only when that beats using a more distant free one.
-   - **Crash, china, splash, stack** go to a cymbal of the same kind, then to other kinds in a set order. Within a kind, the least used cymbal wins, then the nearest number.
-   - **Ride** goes to the closed hi-hat, then a crash. **Hi-hat** goes to the ride. **Cowbell** goes to the ride bell, then a sidestick. **Tambourine** and **shaker** go to each other, then to the closed hi-hat. A **one-shot** can be any sound, so it stays silent unless the other kit has one.
+   - **Crash, china, splash, stack** go to a cymbal of the same kind, then to other kinds in a set order, and last to an open hi-hat. Within a kind, the least used cymbal wins, then the nearest number.
+   - **Ride** goes to the closed hi-hat, then a crash. **Hi-hat** goes to the ride. **Cowbell** goes to the ride bell, then a sidestick. **Tambourine** and **shaker** go to each other, then to the closed hi-hat. A **one-shot** can be any sound, so it stays silent unless the other kit has one. Other percussion goes to the nearest relative (congas, bongos and timbales to each other, then toms; a clap to the snare; sticks, claves and wood blocks to each other, then a sidestick, then the closed hi-hat). Cuica, whistle and unnamed percussion stay silent. Rack toms above 4 count as sitting between rack 4 and floor 1.
+   - **Extra hi-hats** go to another hi-hat and keep their openness.
    - Any other drum uses its `fb` list.
 4. **Missing articulation:**
    - **Open hi-hats** go to the nearest openness. The same number counts as equally open, so Open 2 plays Open 2, and anything above the kit's highest level plays the highest. Tip or edge breaks ties.
@@ -115,9 +122,9 @@ When the target kit has several notes for the resolved ID, play its **main** not
 ## 7. Midi Detour plugin (v0.1)
 
 - Format: VST3 only, built with JUCE 9.0.5 via CMake. VST3 has no MIDI-effect type, so it is an "instrument" with MIDI in, MIDI out and a silent stereo output. No AU: Reaper doesn't pass MIDI out of AU plugins.
-- Input: one project file (section 6), loaded from the plugin window and saved inside the DAW project.
+- Input: the built-in maps (`kits/presets.project.json`, compiled in), or one project file (section 6) loaded from the plugin window. A loaded file is saved inside the DAW project; with the built-in maps only the choices are saved.
 - Choices in the plugin: source kit, default target kit, and a target kit per drum group (Kick, Snare, Hi-hat, Toms, Cymbals, Percussion).
-- Output channel for each kit = its position in the project's kit list (1-based, max 16).
+- Output channel for each kit in use = its position in the project's kit list, for the first 16. Later kits take the lowest channel no other kit in use has.
 - Note-offs always follow their note-on's mapping. Polyphonic aftertouch is translated like notes. Controllers and pitch bend are copied to every kit channel in use.
 - The matching logic (Source/DrumCore.h) is plain C++ and is checked against the app by `test/run.sh`, on the built-in maps and on made-up kits.
 

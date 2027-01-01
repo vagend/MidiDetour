@@ -20,9 +20,10 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 - `CMakeLists.txt`, `build.sh`: build and install the VST3. JUCE 9.0.5 is downloaded on the first build.
 - `server/`: the shared maps service (`worker.js`) and its Cloudflare settings. `server/test/` runs it on this computer.
 - `test/`: checks DrumCore.h against the app's results. `test/run.sh` runs it.
-- `app/drum-name-assistant.html`: the map editor. One self-contained page; open it in a browser. Home, Find a map, Make a map and Compare are for everyone and use plain words ("map", "drum"). The older detailed screens are under Advanced.
+- `app/drum-name-assistant.html`: the map editor. One page plus `app/maps.js`; open it in a browser. Home, Find a map, Make a map and Compare are for everyone and use plain words ("map", "drum"). The older detailed screens are under Advanced.
+- `app/maps.js`: 158 of the 160 built-in maps. EZdrummer 3 and GGD Metal are in the page itself. Each browser gets them once, so deleted maps stay deleted.
 - `app/pdfjs/` (pdf.js 6.5.438, legacy build) and `app/tesseract/` (tesseract.js 7.0.0, core 7.0.0, English data 4.0.0_best_int): unmodified copies from npm. The page loads them only when someone drops in a PDF or picture, so that part needs a web server, not a page opened as a file.
-- `kits/`: the built-in presets in the app's file formats.
+- `kits/`: the built-in maps in the app's file formats. `presets.project.json` holds all 160 and is compiled into the plugin, so rebuild the plugin after it changes.
 - `docs/drum-names-spec.md`: naming scheme, fallback rules and file formats. Read it before changing matching or file formats.
 - `archive/drum-map-studio.html`: the first version of the app, replaced by Drum Name Assistant. Reference only.
 
@@ -43,14 +44,13 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 - One complete map per kit, saved once and reused with any other kit. Never merge articulations inside a map to suit one pairing; that is the smart merge's job when two kits are chosen.
 - The app must work with as little typing and checking as possible. Every mismatch gets an automatic answer; changing it is optional. Ask only about names the app can't understand (`sure`).
 - Standard IDs (`snare:rimshot`) never change once created. Display names can.
-- The app is the editor. The plugin only reads its project file.
+- The app is the editor. The plugin has the built-in maps and can load the app's project file; it never edits maps.
 
 ## Decisions
 
 - VST3 only. VST3 has no MIDI-effect type, so the plugin is an instrument with silent audio output. No AU, because Reaper doesn't pass MIDI out of AU plugins.
-- Each kit's output channel is its position in the project's kit list.
+- Each kit's output channel is its position in the project's kit list, for the first 16. Later kits in use take the lowest free channel (`kitChannels`).
 - A browser-based live router was dropped, because grooves play back from a DAW track.
-- Drumverter.com is a similar tool. It converts whole kits in files, with no per-part routing.
 
 - Sharing must be as close to frictionless as possible; the user calls it a critical feature. Other people posting their own maps is the most important part, and it must need no account from them and no work from the user. Two ways:
   - **Copy link**: the whole map is packed into the link after `#`. No server is involved.
@@ -63,8 +63,9 @@ Moved here on 2026-12-29 from the claude.ai Project "Midi Detour".
 
 ## Status
 
-- Smart merge: the app and DrumCore.h agree on the built-in maps and on 600 made-up kit pairs (January 2027). How good the choices sound has not been judged by ear.
+- Smart merge: the app and DrumCore.h agree on 600 made-up kit pairs and on real pairs with all 160 built-in maps (January 2027). EZdrummer 3 on GGD Metal sounded good to the user; other pairs have not been judged by ear.
 - Plugin source: compile-checked against JUCE 8.0.13 in November 2026 on Linux (syntax only).
+- Built-in maps in the plugin: checked on 2027-01-01 by running the plugin's code in a small test program, not yet in Reaper.
 - Mac build works against JUCE 9.0.5. Run in Reaper on 2027-01-01: five test items went through the plugin with its map loaded, and every note came out as expected. Not yet judged by ear.
 - `CMakeLists.txt` was moved from JUCE 8.0.13 to 9.0.5 on 2026-12-29, so both build routes use the same version. A clean build with the downloaded copy also worked.
 

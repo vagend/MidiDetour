@@ -1,8 +1,8 @@
 # Kit files
 
-Exported from the presets built into `app/drum-name-assistant.html`. They do not include edits made in the browser.
+Exported from the maps built into the app (`app/drum-name-assistant.html` and `app/maps.js`). They do not include edits made in the browser.
 
-- `presets.project.json`: both kits plus the standard. Load this in the plugin, or with Open file in the app.
-- `*.drumnames.json`: each kit on its own, and the standard naming file.
+- `presets.project.json`: all 160 kits plus the standard. The plugin has this file built in.
+- `*.drumnames.json`: EZdrummer 3 and GGD Metal on their own, and the standard naming file.
 
 Made by `test/make-cases.sh`.

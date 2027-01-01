@@ -5,16 +5,22 @@
  "vendor": "GetGood Drums",
  "notes": [
   {
+   "note": 17,
+   "name": "Hi-Hat CC",
+   "std": "hihat:trigger",
+   "main": true
+  },
+  {
    "note": 22,
    "name": "Kick Alt",
-   "std": "kick:hit",
-   "main": false
+   "std": "kick:alt",
+   "main": true
   },
   {
    "note": 23,
    "name": "Kick Left",
-   "std": "kick:hit",
-   "main": false
+   "std": "kick:left",
+   "main": true
   },
   {
    "note": 24,

@@ -194,7 +194,7 @@
    "note": 34,
    "name": "Kick Hit",
    "std": "kick:hit",
-   "main": false
+   "main": true
   },
   {
    "note": 35,
@@ -206,7 +206,7 @@
    "note": 36,
    "name": "Kick Hit",
    "std": "kick:hit",
-   "main": true
+   "main": false
   },
   {
    "note": 37,

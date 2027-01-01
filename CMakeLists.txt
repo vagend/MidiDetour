@@ -32,6 +32,10 @@ target_sources(MidiDetour PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp)
 
+# The built-in kit maps, made by test/make-cases.sh from the app.
+juce_add_binary_data(MidiDetourMaps HEADER_NAME BuiltInMaps.h NAMESPACE BuiltInMaps
+    SOURCES kits/presets.project.json)
+
 target_compile_definitions(MidiDetour PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
@@ -39,6 +43,7 @@ target_compile_definitions(MidiDetour PUBLIC
 
 target_link_libraries(MidiDetour
     PRIVATE
+        MidiDetourMaps
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags

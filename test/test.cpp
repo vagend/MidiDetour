@@ -23,4 +23,9 @@ int main(){
  int ch[2]={0,0};for(auto&r:g)if(r.out>=0)ch[r.channel]++;
  printf("Split: %d notes on ch1 (EZ), %d on ch2 (GGD)\n",ch[0],ch[1]);
  printf("  kick 36 -> %d ch%d, crash-2 49 -> %d ch%d, ride bow 51 -> %d ch%d, ride choke 54 -> %d (%s)\n",g[36].out,g[36].channel+1,g[49].out,g[49].channel+1,g[51].out,g[51].channel+1,g[54].out,dc::howName(g[54].how));
+ // channels: the first 16 kits keep their position, later ones take a free one
+ dc::Project many;for(int i=0;i<30;i++)many.kits.push_back({"k"+std::to_string(i),"","",{}});
+ auto c=dc::kitChannels(many,"k20",{{"A","k1"},{"B","k25"},{"C","k0"},{"D","k20"}});
+ bool okc=c.size()==4&&c["k0"]==0&&c["k1"]==1&&c["k20"]==2&&c["k25"]==3&&dc::kitChannels(many,"k20",{})["k20"]==0;
+ printf("Channels for long kit lists: %s\n",okc?"ok":"WRONG");if(!okc)bad++;
  return bad?1:0;}

@@ -111,24 +111,37 @@ inline std::string familyOf (const std::string& p)
     {
         auto base = p.substr (0, p.size() - 2);
         if (isOneOf (base, { "tom-rack", "floor-tom" })) return "tom";
-        if (isOneOf (base, { "crash", "china", "splash", "stack" })) return base;
+        if (base == "aux-hat") return "hihat";
+        if (isOneOf (base, { "crash", "china", "splash", "stack", "bell", "ride", "conga", "bongo", "timbale", "agogo", "woodblock" })) return base;
     }
-    return isOneOf (p, { "ride", "hihat", "cowbell", "tambourine", "shaker" }) ? p : std::string();
+    return isOneOf (p, { "ride", "hihat", "cowbell", "tambourine", "shaker", "clap", "sticks", "claves", "triangle", "guiro", "vibraslap" }) ? p : std::string();
 }
 
 // What to try when a kit has none of that drum: a family of drums, or one exact sound.
 inline const std::vector<std::string>& standIns (const std::string& family)
 {
     static const std::map<std::string, std::vector<std::string>> m {
-        { "crash",      { "crash", "ride:edge", "china", "splash", "stack", "ride" } },
-        { "china",      { "china", "stack", "crash", "splash", "ride:edge", "ride" } },
-        { "splash",     { "splash", "crash", "china", "stack", "ride:edge", "ride" } },
-        { "stack",      { "stack", "china", "splash", "crash", "ride:edge", "ride" } },
-        { "ride",       { "hihat:closed-tip", "hihat:closed-edge", "hihat", "crash" } },
-        { "hihat",      { "ride" } },
+        { "crash",      { "crash", "ride:edge", "china", "splash", "stack", "ride", "hihat:open-4", "hihat:open-3", "hihat:open-5", "hihat:open-2", "hihat:open-1", "hihat:open", "hihat:half-open" } },
+        { "china",      { "china", "stack", "crash", "splash", "ride:edge", "ride", "hihat:open-4", "hihat:open-3", "hihat:open-5", "hihat:open-2", "hihat:open-1", "hihat:open", "hihat:half-open" } },
+        { "splash",     { "splash", "crash", "china", "stack", "ride:edge", "ride", "hihat:open-4", "hihat:open-3", "hihat:open-5", "hihat:open-2", "hihat:open-1", "hihat:open", "hihat:half-open" } },
+        { "stack",      { "stack", "china", "splash", "crash", "ride:edge", "ride", "hihat:open-4", "hihat:open-3", "hihat:open-5", "hihat:open-2", "hihat:open-1", "hihat:open", "hihat:half-open" } },
+        { "ride",       { "ride", "hihat:closed-tip", "hihat:closed-edge", "hihat", "crash" } },
+        { "hihat",      { "hihat", "ride" } },
         { "cowbell",    { "ride:bell", "snare:sidestick", "snare:rim-only", "ride" } },
         { "tambourine", { "shaker", "hihat:closed-tip", "hihat:closed-edge", "hihat" } },
-        { "shaker",     { "tambourine", "hihat:closed-tip", "hihat:closed-edge", "hihat" } } };
+        { "shaker",     { "tambourine", "hihat:closed-tip", "hihat:closed-edge", "hihat" } },
+        { "bell",       { "bell", "ride:bell", "cowbell", "splash", "ride" } },
+        { "clap",       { "snare:rimshot", "snare:center" } },
+        { "sticks",     { "claves", "woodblock", "snare:sidestick", "snare:rim-only", "hihat:closed-tip" } },
+        { "claves",     { "woodblock", "sticks", "snare:sidestick", "snare:rim-only", "hihat:closed-tip" } },
+        { "conga",      { "conga", "bongo", "timbale", "tom" } },
+        { "bongo",      { "bongo", "conga", "timbale", "tom" } },
+        { "timbale",    { "timbale", "conga", "bongo", "tom" } },
+        { "agogo",      { "agogo", "cowbell", "woodblock", "ride:bell", "ride" } },
+        { "woodblock",  { "woodblock", "claves", "sticks", "snare:sidestick", "snare:rim-only", "cowbell", "hihat:closed-tip" } },
+        { "triangle",   { "ride:bell", "ride" } },
+        { "guiro",      { "vibraslap", "shaker", "hihat:closed-tip", "hihat" } },
+        { "vibraslap",  { "guiro", "shaker", "hihat:closed-tip", "hihat" } } };
     static const std::vector<std::string> none;
     auto it = m.find (family);
     return it == m.end() ? none : it->second;
@@ -138,15 +151,17 @@ inline const std::vector<std::string>& standIns (const std::string& family)
 struct HatSpot { bool known = false; int v = 0; char zone = 0; bool open = false; };
 inline HatSpot hatSpot (const std::string& a)
 {
-    if (a.rfind ("open-", 0) == 0 && endsInNumber (a) && a.back() <= '5')
+    if (a.rfind ("open-", 0) == 0 && endsInNumber (a) && a.back() <= '6')
     {
         auto base = a.substr (0, a.size() - 2);
-        if (isOneOf (base, { "open", "open-tip", "open-edge" }))
+        if (isOneOf (base, { "open", "open-tip", "open-edge", "open-bell" }))
             return { true, 100 + 180 * (a.back() - '0'),
                      base == "open" ? (char) 0 : base[5], true };
     }
     if (a == "tight-tip")   return { true, -150, 't', false };
     if (a == "tight-edge")  return { true, -150, 'e', false };
+    if (a == "tight-bell")  return { true, -150, 'b', false };
+    if (a == "closed-bell") return { true, 0, 'b', false };
     if (a == "closed-tip")  return { true, 0, 't', false };
     if (a == "closed-edge") return { true, 0, 'e', false };
     if (a == "half-open")   return { true, 400, 0, true };
@@ -177,7 +192,7 @@ inline Plan mergePlan (const Project& pr, const Names& src, const Names& has)
     for (auto& p : srcParts) if (kitHas (p)) { to[p] = p; ++load[p]; }
 
     // Toms: keep high to low in order, and share a tom only when there are too few.
-    auto pos = [] (const std::string& p) { return (p[0] == 'f' ? 4 : 0) + numOf (p); };
+    auto pos = [] (const std::string& p) -> double { int n = numOf (p); return p[0] == 'f' ? 4 + n : n > 4 ? 4 + (n - 4) / 8.0 : n; };
     auto toms = [&] (const std::vector<std::string>& from) {
         std::vector<std::string> v;
         for (auto& p : from) if (familyOf (p) == "tom") v.push_back (p);
@@ -186,19 +201,19 @@ inline Plan mergePlan (const Project& pr, const Names& src, const Names& has)
     auto T = toms (srcParts), U = toms (have);
     if (! T.empty() && ! U.empty())
     {
-        const long long inf = 1000000000LL;
-        std::vector<std::vector<long long>> best (T.size(), std::vector<long long> (U.size(), 0));
+        const double inf = 1e9;
+        std::vector<std::vector<double>> best (T.size(), std::vector<double> (U.size(), 0));
         std::vector<std::vector<size_t>> from (T.size(), std::vector<size_t> (U.size(), 0));
         for (size_t i = 0; i < T.size(); ++i)
             for (size_t j = 0; j < U.size(); ++j)
             {
-                long long b = i ? inf * 9 : 0; size_t f = 0;
+                double b = i ? inf * 9 : 0; size_t f = 0;
                 if (i) for (size_t k = 0; k <= j; ++k)
                 {
                     auto c = best[i - 1][k] + (k == j ? 6 : 0);
                     if (c < b) { b = c; f = k; }
                 }
-                long long cost = to.count (T[i]) ? (T[i] == U[j] ? 0 : inf)
+                double cost = to.count (T[i]) ? (T[i] == U[j] ? 0 : inf)
                                                  : 2 * std::abs (pos (T[i]) - pos (U[j])) + (T[i][0] != U[j][0] ? 1 : 0);
                 best[i][j] = b + cost; from[i][j] = f;
             }
@@ -232,17 +247,17 @@ inline Plan mergePlan (const Project& pr, const Names& src, const Names& has)
         for (auto& a : pr.part (q)->arts)
             if (a.id != "choke" && ! isFoot (a.id) && has.count (q + ":" + a.id)) return q + ":" + a.id;
         return {}; };
-    auto hat = [&] (const std::string& a) -> std::string {
+    auto hat = [&] (const std::string& a, const std::string& q) -> std::string {
         auto s = hatSpot (a);
         std::string b; int bc = 1000000000;
         if (! s.known) return b;
-        for (auto& x : pr.part ("hihat")->arts)
+        for (auto& x : pr.part (q)->arts)
         {
-            if (x.id == "foot-splash" || ! has.count ("hihat:" + x.id)) continue;
+            if (x.id == "foot-splash" || ! has.count (q + ":" + x.id)) continue;
             auto t = hatSpot (x.id);
             if (! t.known) continue;
             int c = std::abs (s.v - t.v) + (s.open != t.open ? 300 : 0) + (s.zone == t.zone ? 0 : s.zone && t.zone ? 50 : t.zone == 't' ? 21 : 20);
-            if (c < bc) { bc = c; b = "hihat:" + x.id; }
+            if (c < bc) { bc = c; b = q + ":" + x.id; }
         }
         return b; };
 
@@ -262,7 +277,7 @@ inline Plan mergePlan (const Project& pr, const Names& src, const Names& has)
         {
             if (a == "foot-splash")
             {
-                auto h = hat (a);
+                auto h = hat (a, "hihat");
                 if (! h.empty() && hatSpot (h.substr (6)).open) return h;
                 if (has.count ("hihat:pedal")) return "hihat:pedal";
             }
@@ -278,8 +293,8 @@ inline Plan mergePlan (const Project& pr, const Names& src, const Names& has)
                 if (kitHas (x)) { q = x; break; }
             if (q.empty()) return {};
         }
-        if (p == "hihat" && q == "hihat") { auto h = hat (a); if (! h.empty()) return h; }
-        if (p == "hihat" && q == "ride") return has.count ("ride:edge") && hatSpot (a).open ? "ride:edge" : any (q);
+        if (familyOf (p) == "hihat" && familyOf (q) == "hihat") { auto h = hat (a, q); if (! h.empty()) return h; }
+        if (familyOf (p) == "hihat" && q == "ride") return has.count ("ride:edge") && hatSpot (a).open ? "ride:edge" : any (q);
         auto* Q = pr.part (q);
         bool qKnows = std::any_of (Q->arts.begin(), Q->arts.end(), [&] (const Art& x) { return x.id == a; });
         const Part* def = qKnows ? Q : P;
@@ -327,8 +342,32 @@ inline int mainNote (const Kit& k, const std::string& std)
 struct Route { int out = -1; int channel = 0; How how = How::none; std::string std, playsAs; };
 using Table = std::array<Route, 128>;
 
+// Output channel (0-15) of each kit in use. A kit among the first 16 of the project's list keeps its
+// position. Later ones take the lowest channel no other kit in use has.
+inline std::map<std::string, int> kitChannels (const Project& pr, const std::string& defaultTarget,
+                                               const std::map<std::string, std::string>& groupTarget)
+{
+    std::vector<std::string> use { defaultTarget };
+    for (auto& g : groupTarget) use.push_back (g.second);
+    std::map<std::string, int> out;
+    std::array<bool, 16> taken {};
+    for (auto& id : use)
+    {
+        const int i = pr.kitIndex (id);
+        if (i >= 0 && i < 16) { out[id] = i; taken[(size_t) i] = true; }
+    }
+    for (auto& id : use)
+    {
+        if (pr.kitIndex (id) < 16 || out.count (id)) continue;
+        int c = 0;
+        while (c < 15 && taken[(size_t) c]) ++c;
+        out[id] = c;
+        taken[(size_t) c] = true;
+    }
+    return out;
+}
+
 // groupTarget: drum group name -> kit id. Missing or empty -> defaultTarget.
-// Output channel (0-15) = the target kit's position in the project's kit list.
 inline Table buildTable (const Project& pr, const std::string& srcId, const std::string& defaultTarget,
                          const std::map<std::string, std::string>& groupTarget)
 {
@@ -336,6 +375,7 @@ inline Table buildTable (const Project& pr, const std::string& srcId, const std:
     auto* src = pr.kit (srcId);
     if (src == nullptr) return t;
 
+    const auto channels = kitChannels (pr, defaultTarget, groupTarget);
     std::map<std::string, Names> hasCache;
     std::map<std::string, Plan> plans;
     const auto srcNames = namesIn (*src);
@@ -361,7 +401,7 @@ inline Table buildTable (const Project& pr, const std::string& srcId, const std:
         if (tgtId == srcId)   // same kit: play the original note untouched
         {
             Route rt; rt.std = r.std; rt.how = How::exact; rt.playsAs = r.std;
-            rt.channel = std::min (15, std::max (0, pr.kitIndex (tgtId)));
+            rt.channel = channels.at (tgtId);
             rt.out = r.note;
             t[(size_t) r.note] = rt;
             continue;
@@ -371,7 +411,7 @@ inline Table buildTable (const Project& pr, const std::string& srcId, const std:
         rt.std = r.std;
         rt.how = res.how;
         rt.playsAs = res.to;
-        rt.channel = std::min (15, std::max (0, pr.kitIndex (tgtId)));
+        rt.channel = channels.at (tgtId);
         rt.out = res.to.empty() ? -1 : mainNote (*tgt, res.to);
         t[(size_t) r.note] = rt;
     }

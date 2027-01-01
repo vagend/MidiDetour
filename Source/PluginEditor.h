@@ -17,7 +17,7 @@ private:
     juce::String kitIdFor (const juce::ComboBox&) const;
 
     MidiDetourProcessor& proc;
-    juce::TextButton loadButton { "Load project..." };
+    juce::TextButton loadButton { "Load project..." }, builtInButton { "Use built-in maps" };
     juce::Label status, activity, srcLabel { {}, "MIDI written for" }, tgtLabel { {}, "Plays on" };
     juce::ComboBox srcBox, tgtBox;
     juce::OwnedArray<juce::Label> groupLabels;

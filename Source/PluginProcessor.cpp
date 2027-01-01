@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "BuiltInMaps.h"
 
 namespace
 {
@@ -60,7 +61,7 @@ bool parseProject (const juce::String& json, dc::Project& pr, juce::String& name
 
     juce::StringArray names;
     for (auto& k : pr.kits) names.add (k.name);
-    name = names.joinIntoString (", ");
+    name = names.size() > 4 ? juce::String (names.size()) + " kits" : names.joinIntoString (", ");
     return true;
 }
 } // namespace
@@ -68,6 +69,7 @@ bool parseProject (const juce::String& json, dc::Project& pr, juce::String& name
 MidiDetourProcessor::MidiDetourProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
+    loadBuiltInMaps();
 }
 
 bool MidiDetourProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -102,6 +104,14 @@ bool MidiDetourProcessor::loadProjectJson (const juce::String& json, juce::Strin
 
     rebuild();
     return true;
+}
+
+void MidiDetourProcessor::loadBuiltInMaps()
+{
+    juce::String error;
+    const bool ok = loadProjectJson (juce::String::fromUTF8 (BuiltInMaps::presets_project_json, BuiltInMaps::presets_project_jsonSize), error);
+    jassertquiet (ok);
+    projectJson = {};   // kept out of the DAW project, which then only stores the choices
 }
 
 void MidiDetourProcessor::setSource (const juce::String& id)        { srcId = id; rebuild(); }
@@ -214,8 +224,9 @@ juce::String MidiDetourProcessor::describeRouting() const
     s << "Output MIDI channels:\n";
     std::set<int> used;
     for (auto& r : fullTable) if (r.out >= 0) used.insert (r.channel);
-    for (int c : used) s << "  Ch " << (c + 1) << " = " << project.kits[(size_t) c].name << "\n";
-    if (project.kits.size() > 16) s << "  (only the first 16 kits get their own channel)\n";
+    for (int c : used)
+        for (auto& [id, ch] : dc::kitChannels (project, tgtId.toStdString(), groupTargets))
+            if (ch == c) s << "  Ch " << (c + 1) << " = " << project.kit (id)->name << "\n";
 
     int counts[5] = {}, unnamed = 0;
     std::map<std::string, std::vector<int>> byName;
@@ -280,7 +291,7 @@ void MidiDetourProcessor::setStateInformation (const void* data, int size)
 
     juce::String error;
     auto json = st["project"].toString();
-    if (json.isNotEmpty()) loadProjectJson (json, error);
+    if (json.isEmpty() || ! loadProjectJson (json, error)) loadBuiltInMaps();
 }
 
 juce::AudioProcessorEditor* MidiDetourProcessor::createEditor() { return new MidiDetourEditor (*this); }

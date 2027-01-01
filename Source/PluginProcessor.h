@@ -13,6 +13,8 @@ public:
 
     // --- set up from the editor (message thread only) ---
     bool loadProjectJson (const juce::String& json, juce::String& error);
+    void loadBuiltInMaps();
+    bool usesBuiltInMaps() const { return projectJson.isEmpty(); }
     void setSource (const juce::String& kitId);
     void setDefaultTarget (const juce::String& kitId);
     void setGroupTarget (const juce::String& group, const juce::String& kitId); // "" = use default
@@ -61,7 +63,7 @@ private:
     void rebuild();
 
     dc::Project project;
-    juce::String projectJson, projectName, srcId, tgtId;
+    juce::String projectJson /* empty = the built-in maps */, projectName, srcId, tgtId;
     std::map<std::string, std::string> groupTargets;
     dc::Table fullTable;
 
